@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Cult of Black Spades</title>
+<meta name="description" content="SpadeOS: a grown folks' community desktop, built in a lab.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%99%A0%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+:root{--gold:#f1c40f;--pink:#ff4fa8;--ink:#070608;--panel:#131015;--line:#4a3d16;--text:#f5edd6;--soft:#c9bb92;--lab:#5dffa0}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 25% 15%,#3a1030 0,transparent 45%),radial-gradient(circle at 80% 85%,#3b2f07 0,transparent 45%),var(--ink);color:var(--text);font:16px/1.5 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--lab);outline-offset:2px}
+h1,h2{font-family:Georgia,serif;color:var(--gold);margin:.2em 0}
+#mark{position:fixed;inset:0 0 48px;display:grid;place-content:center;text-align:center;pointer-events:none;opacity:.5}
+#mark b{font-size:min(38vh,50vw);line-height:1;color:#0c0910;-webkit-text-stroke:3px var(--gold)}
+#mark span{font:clamp(16px,3vw,30px) Georgia,serif;letter-spacing:.3em;color:var(--gold)}
+#icons{position:fixed;inset:14px auto 62px 14px;display:flex;flex-flow:column wrap;gap:8px;align-content:flex-start}
+#icons button{width:104px;padding:8px 4px;background:none;border:1px solid transparent;border-radius:10px;font-size:13px;text-shadow:0 1px 4px #000}
+#icons button:hover{background:#ffffff14;border-color:var(--line)}
+#icons i{display:block;font-style:normal;font-size:36px;line-height:1.2}
+.win{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:78vh;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--gold);border-radius:12px;box-shadow:0 18px 60px #000c;overflow:hidden}
+.win[hidden]{display:none}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 14px;background:linear-gradient(90deg,#3d3108,#471234);font-weight:600;cursor:move;touch-action:none;user-select:none}
+.bar button{width:36px;height:30px;border:0;border-radius:6px;background:#0005}
+.bar button:hover{background:var(--pink)}
+.body{padding:16px 18px;overflow:auto}
+.body a{color:var(--gold)}
+.go{background:var(--gold);color:#17120a;border:0;border-radius:8px;padding:9px 14px;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.row input{flex:1;min-width:150px;background:#000;border:1px solid var(--line);border-radius:8px;padding:9px}
+#log{height:240px;overflow:auto;background:#020a05;border:1px solid #1d5c38;border-radius:8px;padding:10px;font:14px/1.5 Consolas,monospace;color:var(--lab)}
+#log p{margin:0 0 8px}#log .me{color:var(--soft)}
+canvas{display:block;width:100%;border-radius:10px;background:#080609}
+#arena{position:relative;height:280px;background:#080609;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#arena button{position:absolute;width:56px;height:56px;border:0;background:none;font-size:36px;line-height:1;padding:0;color:var(--gold)}
+#task{position:fixed;inset:auto 0 0;height:48px;display:flex;align-items:center;gap:10px;padding:0 10px;background:#0b090dee;border-top:1px solid var(--line)}
+#task button{background:#1d1820;border:1px solid var(--line);border-radius:8px;padding:5px 14px}
+#clock{margin-left:auto;color:var(--soft);font-variant-numeric:tabular-nums}
+#boot{position:fixed;inset:0;z-index:9999;background:#020302;color:var(--lab);font:clamp(14px,2.2vw,18px)/1.7 Consolas,monospace;padding:8vh 7vw;border:0;text-align:left;white-space:pre-wrap;width:100%}
+#boot[hidden]{display:none}
+@media(max-width:700px){#icons{inset:10px 8px 58px;flex-flow:row wrap;justify-content:center;align-content:flex-start}#icons button{width:30%}#mark{align-content:end;padding-bottom:16px}#mark b{font-size:26vh}.win{top:calc(50% - 24px);max-height:calc(100dvh - 70px)}}
+</style>
+</head>
+<body>
+<div id="mark" aria-hidden="true"><b>♠</b><span data-name></span></div>
+<nav id="icons" aria-label="Apps"></nav>
+
+<section class="win" id="about" data-icon="♠️" data-title="About us" hidden><div class="body">
+<h1 data-name></h1>
+<p>A home for grown folks from the world of 3DX: good company, good stories, terrible jokes, and a resident scientist nobody can uninstall.</p>
+<p>Everyone here is an adult. Come as you are, look out for each other, and be kind.</p>
+<p><small>The name's still being voted on, so this sign is written in pencil.</small></p></div></section>
+
+<section class="win" id="join" data-icon="🚪" data-title="How to join" hidden><div class="body">
+<h2>Getting in</h2><ol><li><b>Be an adult.</b> 18 or over, no exceptions.</li><li><b>Know someone.</b> We're invite-only. Ask a member you know, in 3DX or on Discord.</li><li><b>Say hello.</b> Land, wave, and find your people.</li></ol>
+<p>This site takes no applications and collects nothing about you.</p></div></section>
+
+<section class="win" id="lab" data-icon="🧪" data-title="Rick's Lab" hidden><div class="body">
+<div id="log" role="log" aria-live="polite"></div>
+<form class="row" id="ask"><input id="q" maxlength="120" autocomplete="off" aria-label="Say something to Rick" placeholder="Say something to Rick"><button class="go">Send</button></form>
+<button class="go" id="danger" type="button">Do NOT press</button></div></section>
+
+<section class="win" id="card" data-icon="🪪" data-title="Member card" hidden><div class="body">
+<canvas id="cv" width="1012" height="638" role="img" aria-label="Your membership card"></canvas>
+<div class="row"><input id="nm" maxlength="22" autocomplete="off" aria-label="Name on the card" placeholder="Name on the card"><button class="go" id="save" type="button">Save picture</button></div>
+<p><small>Drawn in your browser. Nothing is sent anywhere.</small></p></div></section>
+
+<section class="win" id="game" data-icon="🎯" data-title="Spade Panic" hidden><div class="body">
+<p>The spades got out. Catch as many as you can in 20 seconds!</p>
+<div class="row"><button class="go" id="play" type="button">Release the spades</button><span id="score" role="status">Score: 0</span></div>
+<div id="arena"></div></div></section>
+
+<section class="win" id="tools" data-icon="🛠️" data-title="3DX tools" hidden><div class="body">
+<h2>Made by KingColossus</h2><ul>
+<li><a href="https://deaeath.github.io/dream/">Dream</a>: everything for 3DX in one place</li>
+<li><a href="https://deaeath.github.io/3dx-profile-studio/">Profile Studio</a>: make your profile pretty</li>
+<li><a href="https://deaeath.github.io/3dx-world-editor/">World Editor</a>: build your own places</li>
+<li><a href="https://github.com/Deaeath/3DXModKit">3DXModKit</a>: mods and better memory use</li></ul></div></section>
+
+<footer id="task"><button id="home" type="button">♠ Desktop</button><button id="off" type="button">Shut down</button><span id="clock"></span></footer>
+<button id="boot" type="button" aria-label="Start SpadeOS"></button>
+
+<script type="module">
+const NAME = 'Cult of Black Spades'; // the one place to change it after the vote
+const $ = (id) => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.title = NAME;
+document.querySelectorAll('[data-name]').forEach((e) => { e.textContent = NAME; });
+
+// Windows
+let front = 10;
+const wins = [...document.querySelectorAll('.win')];
+const raise = (w) => { w.style.zIndex = ++front; };
+function open(w) { w.hidden = false; raise(w); if (w.id === 'lab' && !$('log').children.length) say(LINES.hello); if (w.id === 'card') draw(); }
+wins.forEach((w, i) => {
+  const title = w.dataset.title, bar = document.createElement('div');
+  bar.className = 'bar';
+  bar.innerHTML = `<span>${w.dataset.icon} ${title}</span><button type="button" aria-label="Close ${title}">✕</button>`;
+  w.prepend(bar); w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', title);
+  bar.querySelector('button').onclick = () => { w.hidden = true; };
+  w.addEventListener('pointerdown', () => raise(w));
+  bar.onpointerdown = (e) => {
+    if (e.target.closest('button') || innerWidth <= 700) return;
+    const r = w.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    w.style.transform = 'none'; w.style.left = r.left + 'px'; w.style.top = r.top + 'px'; bar.setPointerCapture(e.pointerId);
+    bar.onpointermove = (m) => { w.style.left = Math.min(innerWidth - 90, Math.max(90 - r.width, m.clientX - dx)) + 'px'; w.style.top = Math.min(innerHeight - 100, Math.max(0, m.clientY - dy)) + 'px'; };
+    bar.onpointerup = bar.onpointercancel = () => { bar.onpointermove = null; };
+  };
+  const b = document.createElement('button'); b.type = 'button';
+  b.innerHTML = `<i aria-hidden="true">${w.dataset.icon}</i>${title}`; b.onclick = () => open(w); $('icons').append(b);
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { const w = wins.filter((x) => !x.hidden).sort((a, b) => b.style.zIndex - a.style.zIndex)[0]; if (w) w.hidden = true; } });
+$('home').onclick = () => wins.forEach((w) => { w.hidden = true; });
+const tick = () => { $('clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+tick(); setInterval(tick, 15000);
+
+// Rick
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const LINES = {
+  hello: "Welcome to the lab! *burp* Touch anything you like. Except the green one. And the other green one.",
+  any: ["Fascinating. *burp* I've written that down on a napkin and eaten the napkin.", "I ran that through the quantum toaster. It says yes, and also toast.", "In 9 out of 10 dimensions, that's a great idea. The tenth one is on fire. *burp*", "Bold hypothesis! I'll test it right after my nap. Science naps. *burp*"],
+  web: "Built this whole site because somebody said \"website\" out loud. *burp* Be careful what you say near me.",
+  name: "The name? Democracy's handling it. *burp* Slowest machine I've ever worked with, but it's got heart.",
+  hi: "Hey hey! *burp* Goggles are on the left, snacks are on the right, and please don't mix them up.",
+  press: ["You pressed it. Of COURSE you pressed it. *burp*", "Again?! That's the button that makes gravity nervous!", "Okay, now Tuesday's missing. Happy? *burp*", "Good news: the button works. Bad news: the button works."],
+};
+function say(text, me) { const p = document.createElement('p'); if (me) p.className = 'me'; p.textContent = (me ? 'you> ' : 'rick> ') + text; $('log').append(p); $('log').scrollTop = 1e6; }
+$('ask').onsubmit = (e) => {
+  e.preventDefault(); const q = $('q').value.trim(); if (!q) return; $('q').value = ''; say(q, true);
+  say(/website|site|html/i.test(q) ? LINES.web : /name|vote/i.test(q) ? LINES.name : /^(hi|hey|hello|yo)\b/i.test(q) ? LINES.hi : pick(LINES.any));
+};
+let presses = 0;
+$('danger').onclick = () => { say(LINES.press[presses++ % LINES.press.length]); if (!calm) document.body.animate([{ filter: 'hue-rotate(0)' }, { filter: 'hue-rotate(360deg)' }], { duration: 1800, easing: 'ease-in-out' }); };
+
+// The card, drawn here
+function draw() {
+  const c = $('cv').getContext('2d'), name = $('nm').value.trim() || 'Your name here';
+  const g = c.createLinearGradient(0, 0, 1012, 638); g.addColorStop(0, '#fff3b0'); g.addColorStop(.5, '#f1c40f'); g.addColorStop(1, '#b7860b');
+  c.fillStyle = '#0b090d'; c.fillRect(0, 0, 1012, 638); c.strokeStyle = g; c.lineWidth = 10; c.strokeRect(16, 16, 980, 606); c.lineWidth = 2; c.strokeRect(34, 34, 944, 570);
+  c.fillStyle = g; c.font = '300px Georgia'; c.fillText('♠', 70, 410); c.font = '36px Georgia'; c.fillText(NAME.toUpperCase(), 350, 130, 600);
+  c.fillStyle = '#c9bb92'; c.font = '22px Segoe UI, sans-serif'; c.fillText('HONORARY MEMBERSHIP CARD', 350, 172);
+  c.fillStyle = '#fff'; c.font = '64px Georgia'; c.fillText(name, 350, 320, 600);
+  c.fillStyle = '#c9bb92'; c.font = 'italic 28px Georgia'; c.fillText('Membership is for life. No refunds.', 350, 400);
+  c.font = '22px Consolas, monospace'; c.fillText("Certified by Rick's Lab. Mostly harmless paperwork.", 350, 550, 600);
+}
+$('nm').oninput = draw;
+$('save').onclick = () => { draw(); const a = document.createElement('a'); a.download = 'membership-card.png'; a.href = $('cv').toDataURL('image/png'); a.click(); };
+
+// Spade Panic
+let timer = 0;
+$('play').onclick = () => {
+  clearInterval(timer); let score = 0; const end = Date.now() + 20000, arena = $('arena'); $('play').disabled = true;
+  const spade = document.createElement('button'); spade.type = 'button'; spade.textContent = '♠'; spade.setAttribute('aria-label', 'Catch the spade');
+  const move = () => { spade.style.left = Math.random() * (arena.clientWidth - 56) + 'px'; spade.style.top = Math.random() * (arena.clientHeight - 56) + 'px'; };
+  const show = () => { $('score').textContent = `Score: ${score} · ${Math.max(0, Math.ceil((end - Date.now()) / 1000))}s`; };
+  spade.onclick = () => { score++; move(); show(); };
+  arena.replaceChildren(spade); move(); show(); let n = 0;
+  timer = setInterval(() => {
+    if (Date.now() >= end) { clearInterval(timer); arena.replaceChildren(); $('play').disabled = false; $('score').textContent = `Final score: ${score}. ${score > 18 ? 'Are you even human?' : score > 8 ? 'The lab is impressed!' : 'The spades are laughing.'}`; return; }
+    if (++n % 5 === 0) move(); show();
+  }, 220);
+};
+
+// Starting up and shutting down
+let booting = 0;
+function boot(lines) {
+  clearInterval(booting); const b = $('boot'); b.hidden = false; b.textContent = ''; let i = 0;
+  const done = () => { clearInterval(booting); b.hidden = true; };
+  b.onclick = done; booting = setInterval(() => { if (i < lines.length) b.textContent += lines[i++] + '\n'; else done(); }, calm ? 120 : 380);
+}
+boot(['SpadeOS 1.0, hand-built in Rick\'s Lab', 'warming up the flux kettle ........ ok', 'teaching the spades to behave ..... mostly', 'checking for adult supervision .... none found', '*burp* ............................ ok', '♠ welcome in']);
+$('off').onclick = () => { wins.forEach((w) => { w.hidden = true; }); boot(['shutting down ...', 'nice try. *burp* nobody leaves the lab.', 'turning it all back on ............ ok']); };
+</script>
+</body>
+</html>
