@@ -148,6 +148,8 @@ dialog::backdrop{background:#000c}
       <h3>Admin</h3>
       <div class="row"><input type="text" id="memberId" placeholder="Discord user id" aria-label="Discord user id to give a seat"><button class="ghost" type="button" id="addMember" style="flex:0">Give a seat</button></div>
       <div class="list" id="members"></div>
+      <div class="row" style="margin-top:8px"><button class="ghost" type="button" id="openAll">Let every member ask Rick</button></div>
+      <div class="list" id="openInfo"></div>
       <div class="row" style="margin-top:8px"><button class="ghost" type="button" id="pause">Pause the lab</button></div>
       <div class="list" id="labInfo"></div>
     </div>
@@ -474,12 +476,19 @@ async function loadAdmin() {
     const m = await api('/members');
     $('members').textContent = `Seats: ${m.admins.length} admin, ${m.users.length} artist${m.users.length === 1 ? '' : 's'}${m.members.length ? ', plus ' + m.members.map((x) => x.discord_id).join(', ') : ''}.`;
   } catch {}
+  $('openAll').textContent = me.open ? 'Back to seats only' : 'Let every member ask Rick';
+  $('openInfo').textContent = me.open
+    ? `Open: every member can ask Rick in Discord for workbench pictures, within ${money(me.today.each)} a day each and ${money(me.today.total)} for everyone. This page stays for seats.`
+    : 'Seats only: Rick makes workbench pictures just for the people with a seat.';
   $('pause').textContent = me.lab.paused ? 'Open the lab again' : 'Pause the lab';
   $('labInfo').textContent = me.lab.info && me.lab.info.version ? `Lab ${me.lab.info.version}, Venice ${me.lab.info.venice || '?'}${me.lab.seen ? ', last seen ' + ago(me.lab.seen) : ''}.` : '';
 }
 $('addMember').onclick = async () => {
   const id = $('memberId').value.trim();
   try { await api('/members', { method: 'POST', body: { id } }); $('memberId').value = ''; say('Seat given.', 'good'); loadAdmin(); } catch (e) { say(e.message, 'bad'); }
+};
+$('openAll').onclick = async () => {
+  try { const r = await api('/settings', { method: 'POST', body: { open: !me.open } }); say(r.open ? 'Every member can ask Rick now.' : 'Back to seats only.', 'good'); await loadMe(); } catch (e) { say(e.message, 'bad'); }
 };
 $('pause').onclick = async () => { try { await api('/lab/pause', { method: 'POST', body: { paused: !me.lab.paused } }); await loadMe(); } catch (e) { say(e.message, 'bad'); } };
 
