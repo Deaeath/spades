@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Workbench · Cult of Black Spades</title>
+<meta name="description" content="The club's picture workbench: profile cards and art, made in the lab.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%A8%3C/text%3E%3C/svg%3E">
+<style>
+:root{--gold:#f1c40f;--pink:#ff4fa8;--ink:#070608;--panel:#131015;--panel2:#1b161e;--line:#4a3d16;--text:#f5edd6;--soft:#c9bb92;--lab:#5dffa0;--bad:#ff7a7a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+html{scroll-padding-top:72px}
+body{background:radial-gradient(circle at 20% 0,#3a1030 0,transparent 40%),radial-gradient(circle at 90% 100%,#3b2f07 0,transparent 40%),var(--ink);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--lab);outline-offset:2px}
+a{color:var(--gold)}
+h1,h2,h3{font-family:Georgia,serif;color:var(--gold);margin:.2em 0;font-weight:600}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:#0b090dee;border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+header h1{font-size:22px;margin:0}
+header .grow{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--soft);background:#0006}
+.pill i{width:8px;height:8px;border-radius:50%;background:#777;display:inline-block}
+.pill.on i{background:var(--lab)}.pill.off i{background:var(--bad)}
+.go{background:var(--gold);color:#17120a;border:0;border-radius:8px;padding:9px 16px;font-weight:700}
+.go:disabled{opacity:.5;cursor:not-allowed}
+.ghost{background:#1d1820;border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+.ghost:hover{border-color:var(--gold)}
+.who{display:flex;align-items:center;gap:8px}
+.who img{width:28px;height:28px;border-radius:50%}
+main{display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:16px;padding:16px;max-width:1500px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.hero{max-width:640px;margin:8vh auto;text-align:center;padding:24px}
+.hero p{color:var(--soft)}
+label{display:block;font-size:13px;color:var(--soft);margin:12px 0 4px}
+textarea,input[type=number],input[type=text]{width:100%;background:#000;border:1px solid var(--line);border-radius:8px;padding:9px}
+textarea{min-height:110px;resize:vertical}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.preset{text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.preset b{display:block;font-size:14px}
+.preset small{color:var(--soft);font-size:12px}
+.preset[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;background:#2a2108}
+.about{font-size:13px;color:var(--soft);margin:8px 0 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:4px 11px;font-size:13px}
+.chip[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.drop{border:1px dashed var(--line);border-radius:10px;padding:12px;text-align:center;color:var(--soft);font-size:13px}
+.drop img{max-width:100%;max-height:180px;border-radius:8px;display:block;margin:0 auto 8px}
+.drop.over{border-color:var(--gold);color:var(--gold)}
+.cost{color:var(--soft);font-size:13px}
+.msg{min-height:1.5em;font-size:14px;margin-top:8px}
+.msg.bad{color:var(--bad)}.msg.good{color:var(--lab)}
+.tabs{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+.jobs{display:flex;flex-direction:column;gap:12px}
+.job{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;content-visibility:auto;contain-intrinsic-size:auto 320px}
+.job .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+.job .top b{color:var(--text);font-size:14px}
+.job .p{margin:6px 0;white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;cursor:pointer}
+.job .p.open{display:block}
+.state{font-size:13px}
+.state.done{color:var(--lab)}.state.failed,.state.cancelled{color:var(--bad)}.state.running,.state.queued{color:var(--gold)}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.pics button{padding:0;border:1px solid var(--line);border-radius:8px;background:#000;overflow:hidden;aspect-ratio:2/3;position:relative}
+.pics img{width:100%;height:100%;object-fit:cover;display:block}
+.pics .tag{position:absolute;top:6px;left:6px;background:#000b;border-radius:6px;font-size:11px;padding:1px 6px;color:var(--pink)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.acts button{font-size:13px;padding:4px 10px}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--gold);border-radius:12px;padding:0;max-width:min(96vw,1100px);max-height:94vh}
+dialog::backdrop{background:#000c}
+.big{display:grid;grid-template-columns:1fr 260px;max-height:94vh}
+.big img{max-width:100%;max-height:92vh;display:block;margin:auto}
+.big aside{padding:14px;border-left:1px solid var(--line);overflow:auto;font-size:13px}
+.big aside button{width:100%;margin:4px 0}
+.admin{margin-top:16px}
+.list{font-size:13px;color:var(--soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:860px){main{grid-template-columns:1fr;padding:10px}.big{grid-template-columns:1fr}.big aside{border-left:0;border-top:1px solid var(--line)}}
+@media(prefers-reduced-motion:no-preference) and (min-width:761px){.preset,.chip,.ghost{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎨 Workbench</h1>
+  <span class="pill" id="labPill" role="status"><i></i><span>Checking the lab…</span></span>
+  <span class="pill" id="spend" hidden></span>
+  <span class="grow"></span>
+  <a class="ghost" href="../" style="text-decoration:none;color:inherit">♠ SpadeOS</a>
+  <span id="whoBox"></span>
+</header>
+
+<div id="out" class="hero" hidden>
+  <h2>The club's picture workbench</h2>
+  <p>Profile cards and art for the club, made in the lab: Krea 2, anime, realistic and more, with Tyrone's own models on the way.</p>
+  <p>Sign in with Discord to use it. Everything made here is for adults, and nobody who could be under 18 is ever drawn.</p>
+  <p><button class="go" id="signIn" type="button">Sign in with Discord</button></p>
+  <p><small>Signing in only tells the workbench your Discord name and picture. Pictures are kept for two weeks, then deleted.</small></p>
+</div>
+
+<div id="noSeat" class="hero" hidden>
+  <h2>Not open to everyone yet</h2>
+  <p>The workbench is for the club's artists for now. Anyone can ask Rick for a picture in Discord: <b>"Rick, make me a profile card of …"</b></p>
+  <p>Want a seat? Ask an admin.</p>
+</div>
+
+<main id="app" hidden>
+  <section class="card" aria-labelledby="makeH">
+    <h2 id="makeH">Make</h2>
+    <div class="presets" id="presets" role="group" aria-label="Model"></div>
+    <p class="about" id="about"></p>
+
+    <div id="inputBox" hidden>
+      <label for="file">Picture to work from</label>
+      <div class="drop" id="drop"><div id="dropView">Drop a picture here, paste one, or <button class="ghost" type="button" id="pick">choose a file</button></div></div>
+      <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+    </div>
+
+    <label for="prompt" id="promptLabel">What to make</label>
+    <textarea id="prompt" maxlength="10000" placeholder="A confident woman with silver hair in a black and purple coat, holding a black spade card, ornate gold card border"></textarea>
+    <div class="row" style="justify-content:space-between"><small class="cost" id="chars"></small><button class="ghost" type="button" id="cardStart" style="flex:0 0 auto;white-space:nowrap">Card starter</button></div>
+
+    <div id="negBox">
+      <label for="negative">Leave out (optional)</label>
+      <textarea id="negative" maxlength="2000" style="min-height:54px" placeholder="blurry, extra fingers, text, watermark"></textarea>
+    </div>
+
+    <div id="shapeBox">
+      <label id="shapeL">Shape</label>
+      <div class="chips" id="shapes" role="group" aria-labelledby="shapeL"></div>
+    </div>
+
+    <div class="row" style="margin-top:6px">
+      <div><label for="count">How many</label><input type="number" id="count" min="1" max="4" value="2"></div>
+      <div><label for="seed">Seed (empty: random)</label><input type="number" id="seed" min="0" max="999999999" placeholder="random"></div>
+    </div>
+
+    <div class="row" style="margin-top:14px;align-items:center">
+      <span class="cost" id="cost"></span>
+      <button class="go" id="make" type="button" style="flex:0 0 auto">Make it</button>
+    </div>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+
+    <div class="admin card" id="admin" hidden>
+      <h3>Admin</h3>
+      <div class="row"><input type="text" id="memberId" placeholder="Discord user id" aria-label="Discord user id to give a seat"><button class="ghost" type="button" id="addMember" style="flex:0">Give a seat</button></div>
+      <div class="list" id="members"></div>
+      <div class="row" style="margin-top:8px"><button class="ghost" type="button" id="pause">Pause the lab</button></div>
+      <div class="list" id="labInfo"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="galH">
+    <div class="tabs">
+      <h2 id="galH" style="margin-right:auto">Pictures</h2>
+      <button class="chip" type="button" id="tabMine" aria-pressed="true">Mine</button>
+      <button class="chip" type="button" id="tabAll" aria-pressed="false">Everyone's</button>
+    </div>
+    <div class="jobs" id="jobs" aria-live="polite"></div>
+    <p class="cost" id="empty" hidden>Nothing yet. Pick a model, write what you want, and press Make it.</p>
+  </section>
+</main>
+
+<dialog id="viewer" aria-label="Picture">
+  <div class="big">
+    <div style="display:grid;place-items:center;background:#000"><img id="bigImg" alt=""></div>
+    <aside>
+      <div class="row"><b id="bigTitle" style="flex:1"></b><button class="ghost" type="button" id="close" aria-label="Close" style="flex:0">✕</button></div>
+      <p id="bigMeta" class="list"></p>
+      <button class="go" type="button" id="dl">Download</button>
+      <button class="ghost" type="button" id="again">Same again</button>
+      <button class="ghost" type="button" id="edit">Edit this picture</button>
+      <button class="ghost" type="button" id="copy">Copy the prompt</button>
+      <p id="bigPrompt" class="list" style="white-space:pre-wrap"></p>
+    </aside>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+const API = 'https://spades-workbench.pathmoor.workers.dev';
+const RELAY = 'https://3dx-ai-relay.pathmoor.workers.dev';
+const KEY = 'spades.workbench.session';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (v) => '$' + (Math.round((v || 0) * 100) / 100).toFixed(2);
+const ago = (t) => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : new Date(t).toLocaleDateString(); };
+
+// The session comes back from Discord in the address (#session=...): keep it, and take it out of the address bar.
+(function takeSession() {
+  const m = location.hash.match(/session=(sess_[A-Za-z0-9_-]+)/);
+  if (m) { localStorage.setItem(KEY, m[1]); history.replaceState(null, '', location.pathname + location.search); }
+})();
+const session = () => localStorage.getItem(KEY) || '';
+
+async function api(route, opts = {}) {
+  const headers = { 'x-session': session() };
+  if (opts.body !== undefined) headers['content-type'] = 'application/json';
+  if (opts.text !== undefined) headers['content-type'] = 'text/plain';
+  const r = await fetch(API + route, { method: opts.method || 'GET', headers, body: opts.body !== undefined ? JSON.stringify(opts.body) : opts.text });
+  const t = await r.text();
+  let j = null; try { j = JSON.parse(t); } catch {}
+  if (!r.ok) { const e = new Error((j && j.error) || 'The workbench said ' + r.status); e.status = r.status; throw e; }
+  return j;
+}
+
+let me = null, presets = [], chosen = null, shape = null, scope = 'mine', input = null, jobs = [], timer = 0, busy = false;
+const pics = new Map(); // picture id -> object URL
+
+function signIn() { location.href = RELAY + '/auth/discord?return_to=' + encodeURIComponent(location.origin + location.pathname); }
+async function signOut() {
+  try { await fetch(RELAY + '/auth/logout', { method: 'POST', headers: { 'x-api-key': session() } }); } catch {}
+  localStorage.removeItem(KEY); location.reload();
+}
+$('signIn').onclick = signIn;
+
+function showLab(lab) {
+  const p = $('labPill');
+  p.className = 'pill ' + (lab.online && !lab.paused ? 'on' : 'off');
+  p.querySelector('span').textContent = lab.paused ? 'The lab is paused' : lab.online ? 'The lab is open' : 'The lab is offline: jobs wait for it';
+}
+function showWho() {
+  $('whoBox').innerHTML = me ? `<span class="who">${me.avatar ? `<img src="${esc(me.avatar)}" alt="">` : ''}<span>${esc(me.name)}</span><button class="ghost" type="button" id="signOut">Sign out</button></span>` : '';
+  if (me) $('signOut').onclick = signOut;
+  const s = $('spend');
+  if (me && me.today) { s.hidden = false; s.textContent = `Today: ${money(me.today.mine)} of ${money(me.today.each)}` + (me.admin && me.today.all !== undefined ? ` · lab ${money(me.today.all)} of ${money(me.today.total)}` : ''); }
+}
+
+async function loadMe() {
+  try { me = await api('/me'); }
+  catch (e) {
+    if (e.status === 401) { localStorage.removeItem(KEY); me = null; $('out').hidden = false; $('app').hidden = true; $('noSeat').hidden = true; showWho(); }
+    else $('labPill').querySelector('span').textContent = 'The workbench is out of reach just now';
+    return false;
+  }
+  showLab(me.lab); showWho();
+  $('out').hidden = true;
+  if (!me.seat) { $('noSeat').hidden = false; $('app').hidden = true; return false; }
+  $('noSeat').hidden = true; $('app').hidden = false;
+  const ids = presets.map((p) => p.id).join();
+  presets = me.presets || [];
+  if (presets.map((p) => p.id).join() !== ids) drawPresets();
+  if (me.admin) { $('admin').hidden = false; loadAdmin(); }
+  return true;
+}
+
+// ---- the form -------------------------------------------------------------------------------------------------------
+
+const SIZES = [['Card', 832, 1216], ['Square', 1024, 1024], ['Portrait', 896, 1152], ['Tall', 768, 1280], ['Wide', 1216, 832]];
+function drawPresets() {
+  const box = $('presets');
+  box.innerHTML = '';
+  if (!presets.length) { box.innerHTML = '<p class="cost">The lab hasn\'t said what it can make yet. It will show here once it is online.</p>'; return; }
+  for (const p of presets) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'preset'; b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `<b>${esc(p.name)}</b><small>${p.usd < 1 ? Math.round(p.usd * 100) + '¢' : money(p.usd)} a picture · ${p.style === 'tags' ? 'tags' : 'words'}</small>`;
+    b.onclick = () => choose(p.id);
+    b.dataset.id = p.id;
+    box.appendChild(b);
+  }
+  choose((chosen && presets.some((p) => p.id === chosen.id)) ? chosen.id : (localStorage.getItem('spades.workbench.preset') || presets[0].id));
+}
+function choose(id) {
+  chosen = presets.find((p) => p.id === id) || presets[0];
+  if (!chosen) return;
+  localStorage.setItem('spades.workbench.preset', chosen.id);
+  for (const b of $('presets').children) b.setAttribute('aria-pressed', String(b.dataset.id === chosen.id));
+  $('about').textContent = chosen.about || '';
+  $('inputBox').hidden = !chosen.needsImage;
+  $('negBox').hidden = !chosen.negative;
+  $('promptLabel').textContent = chosen.needsImage ? 'What to change' : 'What to make';
+  $('prompt').placeholder = chosen.needsImage ? 'Give her a red evening dress and put a gold card border round the picture'
+    : chosen.style === 'tags' ? '1girl, solo, mature female, silver hair, black coat, purple trim, holding playing card, spade (shape), ornate gold border, card frame, dramatic lighting, masterpiece'
+    : 'A confident woman with silver hair in a black and purple coat, holding a black spade card, ornate gold card border, dramatic lighting';
+  $('prompt').maxLength = chosen.maxPrompt || 1500;
+  $('count').max = chosen.maxCount || 4;
+  drawShapes(); sums();
+}
+function drawShapes() {
+  const box = $('shapes');
+  box.innerHTML = '';
+  $('shapeBox').hidden = chosen.sizing === 'edit';
+  const list = chosen.sizing === 'aspect' ? (chosen.aspects || ['1:1']).map((a) => { const [x, y] = a.split(':').map(Number); const s = Math.sqrt(1048576 / (x * y)); return [a, Math.round(x * s / 16) * 16, Math.round(y * s / 16) * 16]; })
+    : SIZES.map(([n, w, h]) => [`${n} ${w}×${h}`, w, h]);
+  let pick = list.find((x) => shape && x[1] === shape[0] && x[2] === shape[1]) || list.find((x) => x[0] === '2:3' || x[0].startsWith('Card')) || list[0];
+  for (const [label, w, h] of list) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = label;
+    b.setAttribute('aria-pressed', String(label === pick[0]));
+    b.onclick = () => { shape = [w, h]; for (const c of box.children) c.setAttribute('aria-pressed', String(c === b)); };
+    box.appendChild(b);
+  }
+  shape = [pick[1], pick[2]];
+}
+function sums() {
+  if (!chosen) return;
+  const n = Math.max(1, Math.min(chosen.maxCount || 4, Number($('count').value) || 1));
+  $('cost').textContent = `${n} picture${n > 1 ? 's' : ''} ≈ ${money(n * chosen.usd)}`;
+  $('chars').textContent = `${$('prompt').value.length} / ${chosen.maxPrompt || 1500}`;
+}
+$('count').oninput = sums; $('prompt').oninput = sums;
+$('cardStart').onclick = () => {
+  const t = chosen && chosen.style === 'tags'
+    ? 'masterpiece, best quality, 1girl, solo, mature female, upper body, looking at viewer, ornate gold border, card frame, black and purple, spade (shape), dramatic lighting, '
+    : 'Profile card portrait, upper body, looking at the viewer, ornate gold card border, black and purple colours, a small black spade emblem, dramatic lighting. ';
+  if (!$('prompt').value.startsWith(t)) $('prompt').value = t + $('prompt').value;
+  $('prompt').focus(); sums();
+};
+
+function say(text, kind) { $('msg').textContent = text; $('msg').className = 'msg' + (kind ? ' ' + kind : ''); }
+
+// ---- a picture to work from -------------------------------------------------------------------------------------
+
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  const img = new Image(); img.src = url; await img.decode();
+  const k = Math.min(1, 2048 / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  URL.revokeObjectURL(url);
+  const mime = file.type === 'image/png' && file.size < 6e6 ? 'image/png' : 'image/jpeg';
+  return { mime, b64: c.toDataURL(mime, 0.92).split(',')[1], view: c.toDataURL('image/jpeg', 0.7) };
+}
+async function upload(b64, mime) {
+  const parts = Math.ceil(b64.length / 700000);
+  const { id, part } = await api('/images', { method: 'POST', body: { mime, parts } });
+  for (let k = 0; k < parts; k++) await api(`/images/${id}/${k}`, { method: 'PUT', text: b64.slice(k * part, (k + 1) * part) });
+  return id;
+}
+async function takeFile(file) {
+  if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) { say('PNG, JPEG or WebP only.', 'bad'); return; }
+  say('Adding the picture…');
+  try {
+    const s = await shrink(file);
+    const id = await upload(s.b64, s.mime);
+    input = { id, view: s.view };
+    $('dropView').innerHTML = `<img src="${s.view}" alt="The picture to work from"><button class="ghost" type="button" id="unpick">Remove it</button>`;
+    $('unpick').onclick = () => { input = null; $('dropView').innerHTML = 'Drop a picture here, paste one, or <button class="ghost" type="button" id="pick">choose a file</button>'; $('pick').onclick = () => $('file').click(); };
+    say('Picture added.', 'good');
+  } catch (e) { say(e.message, 'bad'); }
+}
+$('pick').onclick = () => $('file').click();
+$('file').onchange = () => takeFile($('file').files[0]);
+const drop = $('drop');
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); takeFile(e.dataTransfer.files[0]); };
+document.addEventListener('paste', (e) => { if (!chosen || !chosen.needsImage) return; const f = [...(e.clipboardData || {}).files || []][0]; if (f) takeFile(f); });
+
+// ---- making it ------------------------------------------------------------------------------------------------------
+
+$('make').onclick = async () => {
+  if (busy || !chosen) return;
+  const prompt = $('prompt').value.trim();
+  if (!prompt) { say('Write what to make first.', 'bad'); $('prompt').focus(); return; }
+  if (chosen.needsImage && !input) { say('Add a picture to work from first.', 'bad'); return; }
+  busy = true; $('make').disabled = true; say('Sending it to the lab…');
+  try {
+    const seed = $('seed').value === '' ? null : Number($('seed').value);
+    const r = await api('/jobs', { method: 'POST', body: { preset: chosen.id, prompt, negative: chosen.negative ? $('negative').value.trim() : '', count: Number($('count').value) || 1,
+      width: shape ? shape[0] : undefined, height: shape ? shape[1] : undefined, seed, input: chosen.needsImage && input ? input.id : null } });
+    say(r.labOnline ? (r.ahead ? `In line: ${r.ahead} ahead of it.` : 'The lab is on it.') : 'Queued. The lab is offline, so it will start when the lab is back.', 'good');
+    if (scope !== 'mine') setScope('mine'); else await loadJobs();
+    loadMe();
+  } catch (e) { say(e.message, 'bad'); }
+  finally { busy = false; $('make').disabled = false; }
+};
+
+// ---- the pictures -----------------------------------------------------------------------------------------------------
+
+function setScope(s) { scope = s; $('tabMine').setAttribute('aria-pressed', String(s === 'mine')); $('tabAll').setAttribute('aria-pressed', String(s === 'all')); jobs = []; $('jobs').innerHTML = ''; loadJobs(); }
+$('tabMine').onclick = () => setScope('mine'); $('tabAll').onclick = () => setScope('all');
+
+async function picture(p) {
+  if (pics.has(p.id)) return pics.get(p.id);
+  const r = await fetch(p.url);
+  if (!r.ok) throw new Error('gone');
+  const b64 = await r.text();
+  const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([bytes], { type: r.headers.get('x-mime') || p.mime || 'image/png' }));
+  pics.set(p.id, url);
+  return url;
+}
+const STATE = { queued: 'Waiting in line', running: 'Being made', done: 'Done', failed: 'Not made', cancelled: 'Stopped' };
+function jobHtml(j) {
+  const name = (presets.find((p) => p.id === j.preset) || {}).name || j.preset.replace(/^\w+:/, '');
+  const st = j.status === 'running' || j.status === 'queued' ? (j.progress || STATE[j.status]) : j.status === 'done' ? (j.progress && j.progress !== 'Done' ? j.progress : 'Done') : (j.error || STATE[j.status]);
+  const mine = me && j.by && j.by.id === me.id;
+  return `<div class="top"><b>${esc(name)}</b><span>${j.via === 'rick' ? `for ${esc(j.by.name || 'a member')}, through Rick` : (mine ? 'you' : esc(j.by.name || ''))}</span><span>${ago(j.created)}</span><span>${money(j.usd)}</span></div>
+    <div class="state ${j.status}">${esc(st)}</div>
+    <div class="p" title="Show it all">${esc(j.prompt || '')}</div>
+    <div class="pics">${j.pictures.map((p, i) => `<button type="button" data-pic="${i}" aria-label="Open picture ${i + 1}"><img alt="" data-id="${esc(p.id)}">${p.adult ? '<span class="tag">18+</span>' : ''}</button>`).join('')}</div>
+    <div class="acts">${(j.status === 'queued' || j.status === 'running') && (mine || me.admin) ? '<button class="ghost" type="button" data-act="stop">Stop</button>' : ''}
+      <button class="ghost" type="button" data-act="again">Same again</button>${mine || me.admin ? '<button class="ghost" type="button" data-act="del">Delete</button>' : ''}</div>`;
+}
+async function loadJobs() {
+  let r;
+  try { r = await api('/jobs?limit=40' + (scope === 'all' ? '&scope=all' : '')); } catch (e) { if (e.status === 401) loadMe(); return; }
+  jobs = r.jobs;
+  const box = $('jobs');
+  const keep = new Map([...box.children].map((el) => [el.dataset.id, el]));
+  box.innerHTML = '';
+  for (const j of jobs) {
+    const sig = j.status + '|' + (j.progress || '') + '|' + j.pictures.length + '|' + (j.error || '');
+    let el = keep.get(j.id);
+    if (!el || el.dataset.sig !== sig) {
+      el = document.createElement('article'); el.className = 'job'; el.dataset.id = j.id; el.dataset.sig = sig;
+      el.innerHTML = jobHtml(j);
+      el.querySelector('.p').onclick = (e) => e.currentTarget.classList.toggle('open');
+      el.querySelectorAll('[data-pic]').forEach((b) => { b.onclick = () => openPic(j, Number(b.dataset.pic)); });
+      el.querySelectorAll('[data-act]').forEach((b) => { b.onclick = () => act(j, b.dataset.act); });
+      for (const img of el.querySelectorAll('img[data-id]')) { const p = j.pictures.find((x) => x.id === img.dataset.id); picture(p).then((u) => { img.src = u; }, () => { img.alt = 'Gone'; }); }
+    }
+    box.appendChild(el);
+  }
+  $('empty').hidden = jobs.length > 0;
+  clearTimeout(timer);
+  timer = setTimeout(loadJobs, jobs.some((j) => j.status === 'queued' || j.status === 'running') ? 2500 : 20000);
+}
+async function act(j, what) {
+  try {
+    if (what === 'stop') await api(`/jobs/${j.id}/cancel`, { method: 'POST' });
+    if (what === 'del') { if (!confirm('Delete this and its pictures? This cannot be undone.')) return; await api(`/jobs/${j.id}`, { method: 'DELETE' }); }
+    if (what === 'again') fillFrom(j);
+    if (what !== 'again') loadJobs();
+  } catch (e) { say(e.message, 'bad'); }
+}
+function fillFrom(j, seed) {
+  if (presets.some((p) => p.id === j.preset)) choose(j.preset);
+  $('prompt').value = j.prompt || ''; $('negative').value = j.negative || '';
+  $('seed').value = seed !== undefined && seed !== null ? seed : '';
+  if (j.width && j.height) { shape = [j.width, j.height]; drawShapes(); }
+  sums(); window.scrollTo({ top: 0, behavior: 'smooth' }); $('prompt').focus();
+}
+
+let open = null;
+async function openPic(j, i) {
+  const p = j.pictures[i]; open = { j, p };
+  $('bigImg').src = await picture(p);
+  $('bigImg').alt = j.prompt ? 'Picture: ' + j.prompt.slice(0, 120) : 'Picture';
+  $('bigTitle').textContent = (presets.find((x) => x.id === j.preset) || {}).name || j.preset;
+  $('bigMeta').textContent = `${p.w || '?'}×${p.h || '?'}${p.seed !== null && p.seed !== undefined ? ' · seed ' + p.seed : ''}${p.adult ? ' · 18+' : ''} · ${ago(j.created)}`;
+  $('bigPrompt').textContent = j.prompt || '';
+  $('viewer').showModal();
+}
+$('close').onclick = () => $('viewer').close();
+$('dl').onclick = async () => { if (!open) return; const a = document.createElement('a'); a.href = await picture(open.p); a.download = `workbench-${open.j.id.slice(-6)}-${open.p.n + 1}.${(open.p.mime || 'image/png').split('/')[1]}`; a.click(); };
+$('again').onclick = () => { if (!open) return; $('viewer').close(); fillFrom(open.j, open.p.seed); };
+$('copy').onclick = async () => { if (!open) return; try { await navigator.clipboard.writeText(open.j.prompt || ''); say('Prompt copied.', 'good'); } catch { say("Couldn't copy here: select the text instead.", 'bad'); } };
+$('edit').onclick = async () => {
+  if (!open) return;
+  const ed = presets.find((p) => p.needsImage);
+  if (!ed) { say("The lab can't edit pictures right now.", 'bad'); return; }
+  $('viewer').close(); choose(ed.id); say('Adding the picture…');
+  try {
+    const r = await fetch(open.p.url); const b64 = await r.text();
+    const id = await upload(b64, r.headers.get('x-mime') || 'image/png');
+    input = { id, view: await picture(open.p) };
+    $('dropView').innerHTML = `<img src="${input.view}" alt="The picture to work from"><button class="ghost" type="button" id="unpick">Remove it</button>`;
+    $('unpick').onclick = () => { input = null; $('dropView').innerHTML = 'Drop a picture here, paste one, or <button class="ghost" type="button" id="pick">choose a file</button>'; $('pick').onclick = () => $('file').click(); };
+    $('prompt').value = ''; $('prompt').focus(); say('Now say what to change.', 'good');
+  } catch (e) { say(e.message, 'bad'); }
+};
+
+// ---- admin ------------------------------------------------------------------------------------------------------------
+
+async function loadAdmin() {
+  try {
+    const m = await api('/members');
+    $('members').textContent = `Seats: ${m.admins.length} admin, ${m.users.length} artist${m.users.length === 1 ? '' : 's'}${m.members.length ? ', plus ' + m.members.map((x) => x.discord_id).join(', ') : ''}.`;
+  } catch {}
+  $('pause').textContent = me.lab.paused ? 'Open the lab again' : 'Pause the lab';
+  $('labInfo').textContent = me.lab.info && me.lab.info.version ? `Lab ${me.lab.info.version}, Venice ${me.lab.info.venice || '?'}${me.lab.seen ? ', last seen ' + ago(me.lab.seen) : ''}.` : '';
+}
+$('addMember').onclick = async () => {
+  const id = $('memberId').value.trim();
+  try { await api('/members', { method: 'POST', body: { id } }); $('memberId').value = ''; say('Seat given.', 'good'); loadAdmin(); } catch (e) { say(e.message, 'bad'); }
+};
+$('pause').onclick = async () => { try { await api('/lab/pause', { method: 'POST', body: { paused: !me.lab.paused } }); await loadMe(); } catch (e) { say(e.message, 'bad'); } };
+
+// ---- start ------------------------------------------------------------------------------------------------------------
+
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && document.activeElement === $('prompt')) $('make').click(); });
+(async () => {
+  if (!session()) { $('out').hidden = false; showLab({ online: false }); fetch(API + '/health').then((r) => r.json()).then((h) => showLab({ online: h.lab })).catch(() => {}); return; }
+  if (await loadMe()) loadJobs();
+  setInterval(() => { if (session() && !document.hidden) loadMe(); }, 30000);
+})();
+</script>
+</body>
+</html>
