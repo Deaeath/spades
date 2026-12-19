@@ -7,9 +7,9 @@
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const DASH = 'https://sbsbot.my.pebble.host';
 
-  // Apps that live on our dashboard open there, in a tab of their own: framed inside another site, a browser
-  // keeps their sign-in and saved cards from them (seen 2026-12-18: the Kink List drew only its header).
-  const ON_DASHBOARD = { kinklist: '/kinklist', enhancer: '/hyperreal', velvet: '/velvet/', browser: '/dashboard' };
+  // The full dashboard opens there, in a tab of its own: framed inside another site, a browser keeps its
+  // sign-in from it. The Kink List, Hyperreal and Velvet are our own copies and open in their windows.
+  const ON_DASHBOARD = { browser: '/dashboard' };
   const openHere = window.openWindow;
   window.openWindow = function (id) {
     if (ON_DASHBOARD[id]) { window.open(DASH + ON_DASHBOARD[id], '_blank', 'noopener'); return; }

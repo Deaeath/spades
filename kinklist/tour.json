@@ -1,0 +1,75 @@
+{
+  "version": "1",
+  "steps": [
+    {
+      "id": "intro",
+      "target": "#kinklist-title, .sheet-title",
+      "title": "Good evening",
+      "body": "JARVIS, at your service. This is The Blacked Covenant Kink List, and I'll have you fluent in about a minute. Skip me whenever you like. I shan't take it personally.",
+      "say": "Good evening. Jarvis, at your service. This is The Blacked Covenant Kink List, and I'll have you fluent in about a minute. Skip me whenever you like. I shan't take it personally."
+    },
+    {
+      "id": "legend",
+      "target": "#legend-bar, .sheet .legend",
+      "title": "Five colours, five answers",
+      "body": "Love, like, curious, soft limit and hard limit. A soft limit is a conversation. A hard limit is a closed door."
+    },
+    {
+      "id": "rate",
+      "target": ".side-circles",
+      "title": "One tap per side",
+      "body": "Tap a dot to rate a kink. Most have two sides, one for giving and one for receiving, so you can answer each. Tap the same dot again to clear it."
+    },
+    {
+      "id": "name",
+      "target": ".name-entry",
+      "title": "Name and vibe",
+      "body": "Both optional, and both go on your picture. A vibe is the mood this card is for. You may keep several cards, one for every vibe, so feel free to contain multitudes.",
+      "say": "Both optional, and both go on your picture. A vibe is the mood this card is for. You may keep several cards, one for every vibe, so feel free to contain multitudes."
+    },
+    {
+      "id": "badges",
+      "target": "#kc-profile .kc-panel:has(.kc-badges) .kc-panel-head",
+      "title": "Badges",
+      "body": "How you play, how to approach you, when you are about, and for how long. Pick as many as are true. They go on your card, which saves everyone a great deal of awkward small talk."
+    },
+    {
+      "id": "values",
+      "target": "#kc-profile .kc-panel:has(.kc-svbars) .kc-panel-head",
+      "title": "SexValues",
+      "body": "A set of statements to agree or disagree with. Your five results go on your card, should you care to be known.",
+      "say": "Sex Values. A set of statements to agree or disagree with. Your five results go on your card, should you care to be known."
+    },
+    {
+      "id": "look",
+      "target": "#kc-look",
+      "title": "Your look",
+      "body": "Colours, dot shapes, fonts, even a picture behind it all. The Covenant's own style is one tap away if you regret anything."
+    },
+    {
+      "id": "compare",
+      "target": "#kc-cmp",
+      "title": "Compare",
+      "body": "Paste someone's Kink List link and I'll show you where you two meet. It stays on this page. What you do with the information is entirely your affair."
+    },
+    {
+      "id": "keep",
+      "target": ".kc-account",
+      "title": "Keep your cards",
+      "body": "Copy link shares a card with anyone, and the link is your card, so do keep it safe. Or download a card file and load it again whenever you like."
+    },
+    {
+      "id": "export",
+      "target": "#export-png-btn, #export-png-btn-wide",
+      "title": "Export as PNG",
+      "body": "One picture, sized for your gallery in the game. Everything on your card, and rather legible, if I say so myself.",
+      "say": "Export as P N G. One picture, sized for your gallery in the game. Everything on your card, and rather legible, if I say so myself."
+    },
+    {
+      "id": "end",
+      "target": ".kc-tour-btn",
+      "title": "The floor is yours",
+      "body": "Should you need me again, I'm right here. Do enjoy yourself."
+    }
+  ]
+}

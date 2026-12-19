@@ -1,0 +1,2649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>The Blacked Covenant · Kink List</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script>
+    // A card someone came to see stays in charge of what opens first. Signing in leaves the page, and the card
+    // can't travel in a URL (logs would keep it), so it waits in this tab and comes back here.
+    window.kcArrivedWithCard = location.hash.length > 1;
+    try {
+      const back = sessionStorage.getItem('kcBack');
+      if (back) {
+        sessionStorage.removeItem('kcBack');
+        if (location.hash.length < 2) history.replaceState(null, '', location.pathname + location.search + back);
+      }
+    } catch (e) { /* private window */ }
+  </script>
+  <script src="kinks.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #000000;
+      --block: #1c0f26;
+      --accent: #e6b53a;
+      --accent-soft: #e6b53a55;
+      --accent-hover: #ffd166;
+      --text: #ffffff;
+      --muted: #b9b1bd;
+      --muted-dim: #8d8591;
+      --circle-size: 18px;
+      --circle-gap: 4px;
+      --set: calc(5 * var(--circle-size) + 4 * var(--circle-gap));
+      --set-gap: 14px;
+      --row-pad-left: 16px;
+      --row-pad-right: 12px;
+      --cat-col-width: 400px;
+      --border-radius: 18px;
+      --shadow: 0 4px 18px 2px rgba(0,0,0,0.45);
+      --level-love: #fa5ca4;
+      --level-like: #42d98b;
+      --level-curious: #ffd84a;
+      --level-soft: #ff8c32;
+      --level-hard: #e5303a;
+      --circle-unselected-opacity: 0.35;
+      --circle-selected-opacity: 1.0;
+      --circle-selected-glow: 0 0 0 2px #fff, 0 0 8px 2px #e6b53a70;
+    }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', 'Arial Rounded MT Bold', Arial, sans-serif;
+      font-size: 17px;
+      min-height: 100vh;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      background: var(--bg);
+    }
+    .kinklist-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1220px;
+      margin: 2.5em auto 2em auto;
+      background: transparent;
+      border-radius: var(--border-radius);
+      padding: 0.8em 1.2em 2em 1.2em;
+      box-sizing: border-box;
+    }
+    /* --- Compact Header Bar --- */
+    .kinklist-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1em;
+      padding: 0.5em 0 0.7em 0;
+      margin-bottom: 1.2em;
+      border-bottom: 2px solid var(--accent);
+      background: none;
+      justify-content: space-between;
+    }
+    .kinklist-title {
+      display: flex;
+      align-items: center;
+      font-size: 1.35em;
+      font-weight: 700;
+      color: var(--accent);
+      gap: 0.5em;
+      text-shadow: 0 2px 12px #0009;
+      user-select: none;
+      letter-spacing: 0.01em;
+      margin-right: 0.2em;
+      white-space: nowrap;
+    }
+    .crest-img {
+      height: 56px;
+      width: auto;
+      display: block;
+      flex: 0 0 auto;
+      filter: drop-shadow(0 2px 6px #000a);
+    }
+    .kinklist-count {
+      color: var(--muted);
+      font-size: 0.68em;
+      font-weight: 600;
+      margin-left: 0.3em;
+      letter-spacing: 0.01em;
+      background: var(--block);
+      border: 1px solid var(--accent-soft);
+      border-radius: 8px;
+      padding: 0.09em 0.6em 0.09em 0.5em;
+      vertical-align: middle;
+      display: inline-block;
+    }
+    .name-entry {
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      font-size: 1em;
+      min-width: 0;
+    }
+    .name-entry label {
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+    .name-entry input {
+      font-size: 1em;
+      border-radius: 8px;
+      border: 1.5px solid var(--accent-soft);
+      background: var(--block);
+      color: var(--text);
+      padding: 0.27em 0.7em;
+      outline: none;
+      width: 8em;
+      max-width: 40vw;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+    .name-entry input::placeholder { color: var(--muted-dim); }
+    .name-entry input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px #e6b53a33;
+    }
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 0.7em;
+      flex-wrap: wrap;
+      margin-top: 0;
+      margin-right: 0.6em;
+      font-size: 0.98em;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.23em;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+      font-weight: 500;
+      user-select: none;
+      font-size: 1em;
+    }
+    .legend-circle {
+      width: 1.1em;
+      height: 1.1em;
+      min-width: 1.1em;
+      min-height: 1.1em;
+      border-radius: 50%;
+      border: 2px solid #fff4;
+      display: inline-block;
+      margin-right: 0.1em;
+      margin-left: 0.02em;
+      background: #fff2;
+      box-sizing: border-box;
+    }
+    .legend-circle.love { background: var(--level-love); border: 2.5px solid var(--level-love);}
+    .legend-circle.like { background: var(--level-like); border: 2.5px solid var(--level-like);}
+    .legend-circle.curious { background: var(--level-curious); border: 2.5px solid var(--level-curious);}
+    .legend-circle.soft { background: var(--level-soft); border: 2.5px solid var(--level-soft);}
+    .legend-circle.hard { background: var(--level-hard); border: 2.5px solid var(--level-hard);}
+    .export-btn {
+      background: var(--accent);
+      color: #fff;
+      font-size: 1.07em;
+      font-weight: 700;
+      border: none;
+      border-radius: 9px;
+      padding: 0.55em 1.15em;
+      margin-left: 0.6em;
+      box-shadow: 0 2px 12px #e6b53a44;
+      cursor: pointer;
+      transition: background 0.18s, box-shadow 0.18s, transform 0.1s;
+      outline: none;
+      letter-spacing: 0.01em;
+      align-self: center;
+      white-space: nowrap;
+    }
+    .export-btn:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 2px 18px #e6b53a77;
+    }
+    .export-btn:active { transform: translateY(1px); }
+    .export-btn:focus-visible {
+      outline: 2.5px solid #fff;
+      outline-offset: 2px;
+    }
+    @media (max-width: 1024px) {
+      .kinklist-header { gap: 0.7em; }
+      .legend { gap: 0.5em; }
+      .export-btn { margin-left: 0.3em; }
+    }
+    @media (max-width: 700px) {
+      .kinklist-header { flex-wrap: wrap; gap: 0.55em; }
+      .kinklist-title { font-size: 1.05em; }
+      .legend { font-size: 0.93em; }
+      .export-btn { font-size: 0.97em; }
+    }
+    @media (max-width: 520px) {
+      .kinklist-header { flex-direction: column; align-items: stretch; gap: 0.6em; }
+      .kinklist-title { font-size: 0.99em; white-space: normal; }
+      .legend { gap: 0.33em; }
+      .export-btn { margin-left: 0; }
+    }
+
+    /* --- Responsive Columns for Categories --- */
+    .categories-grid {
+      column-width: var(--cat-col-width);
+      column-gap: 1.2em;
+      width: 100%;
+      max-width: 100vw;
+      margin-top: 0.1em;
+    }
+    .category-block {
+      display: flex;
+      flex-direction: column;
+      background: var(--block);
+      border: 1px solid var(--accent-soft);
+      border-radius: 15px;
+      margin-bottom: 1.7em;
+      box-shadow: 0 2px 12px #0006;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 80px;
+      break-inside: avoid;
+      width: 100%;
+      overflow: hidden;
+    }
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 0.7em;
+      font-size: 1.18em;
+      font-weight: 700;
+      color: var(--accent);
+      padding: 0.7em 1em 0.3em 1em;
+      border-bottom: 1px solid var(--accent-soft);
+      background: rgba(238, 78, 147,0.04);
+      letter-spacing: 0.01em;
+      user-select: none;
+    }
+    .category-header .cat-icon {
+      font-size: 1.27em;
+      margin-right: 0.08em;
+      display: flex;
+      align-items: center;
+      min-width: 1.3em;
+      min-height: 1.3em;
+    }
+    /* Side labels as headers: SAME grid + SAME padding as item rows */
+    .category-roles {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--set) var(--set);
+      column-gap: var(--set-gap);
+      margin: 0;
+      padding: 6px var(--row-pad-right) 2px var(--row-pad-left);
+      font-size: 0.96em;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      user-select: none;
+      align-items: end;
+      min-height: 1.7em;
+      box-sizing: border-box;
+    }
+    .category-roles.mutual {
+      grid-template-columns: minmax(0, 1fr) var(--set);
+    }
+    /* Small "Into it" header where mutual rows start inside a category */
+    .category-roles.mutual-sub {
+      font-size: 0.86em;
+      padding-top: 8px;
+      min-height: 1.5em;
+      border-top: 1px solid #ffffff0d;
+    }
+    .category-items > .category-roles.mutual-sub:first-child { border-top: none; }
+    .category-roles .role {
+      width: var(--set);
+      min-width: 0;
+      text-align: center;
+      letter-spacing: 0.01em;
+      font-size: 0.98em;
+      opacity: 0.92;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .category-roles .role.side-a { grid-column: 2; }
+    .category-roles .role.side-b { grid-column: 3; }
+    .category-roles .role.mutual { grid-column: 2; }
+    .category-items {
+      padding: 3px 0 11px 0;
+      flex: 1 1 auto;
+    }
+    /* --- Item row as grid --- */
+    .item-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--set) var(--set);
+      column-gap: var(--set-gap);
+      align-items: center;
+      min-height: 2.3em;
+      padding: 3px var(--row-pad-right) 3px var(--row-pad-left);
+      border-bottom: 1px solid #ffffff0d;
+      font-size: 1.04em;
+      position: relative;
+      background: none;
+      box-sizing: border-box;
+    }
+    .item-row:last-child { border-bottom: none;}
+    .item-row.mutual {
+      grid-template-columns: minmax(0, 1fr) var(--set);
+    }
+    .item-name {
+      grid-column: 1;
+      cursor: help;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: 0.01em;
+      transition: color 0.14s;
+      text-shadow: 0 1px 4px #0007;
+      position: relative;
+      z-index: 2;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-name[title]:hover { text-decoration: underline dotted var(--accent); }
+    .item-circles {
+      display: flex;
+      align-items: center;
+      width: var(--set);
+      min-width: 0;
+      max-width: var(--set);
+    }
+    .item-circles .side-circles {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      gap: var(--circle-gap);
+      align-items: center;
+      width: var(--set);
+      max-width: var(--set);
+      min-width: 0;
+      justify-content: flex-start;
+      padding: 0;
+    }
+    /* --- Circles: Always Show Levels, Fixed Size --- */
+    .circle {
+      width: var(--circle-size);
+      height: var(--circle-size);
+      min-width: var(--circle-size);
+      min-height: var(--circle-size);
+      max-width: var(--circle-size);
+      max-height: var(--circle-size);
+      flex: 0 0 var(--circle-size);
+      box-sizing: border-box;
+      border-radius: 50%;
+      border: 2px solid #fff4;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition:
+        border 0.13s,
+        box-shadow 0.13s,
+        background 0.13s,
+        filter 0.13s,
+        opacity 0.13s;
+      box-shadow: 0 1px 4px #0005;
+      margin: 0;
+      font-size: 1.2em;
+      position: relative;
+      outline: none;
+      opacity: var(--circle-unselected-opacity);
+      z-index: 1;
+    }
+    .circle.love { background: var(--level-love); border-color: var(--level-love);}
+    .circle.like { background: var(--level-like); border-color: var(--level-like);}
+    .circle.curious { background: var(--level-curious); border-color: var(--level-curious);}
+    .circle.soft { background: var(--level-soft); border-color: var(--level-soft);}
+    .circle.hard { background: var(--level-hard); border-color: var(--level-hard);}
+    .circle.selected {
+      opacity: var(--circle-selected-opacity);
+      border: 2px solid #fff;
+      box-shadow: var(--circle-selected-glow);
+      z-index: 2;
+    }
+    .circle:focus-visible {
+      outline: 2.5px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .circle:hover:not(.selected) {
+      opacity: 0.75;
+      border: 2px solid #fff;
+      z-index: 2;
+      filter: brightness(1.08) saturate(1.1);
+    }
+    /* Responsive tweaks for the fill-in layout only (the sheet never uses them) */
+    @media (max-width: 700px) {
+      .categories-grid .category-header { font-size: 1.01em; }
+      .categories-grid .item-row { font-size: 0.97em; }
+    }
+    @media (max-width: 500px) {
+      .categories-grid .category-header { font-size: 0.92em; }
+      .categories-grid .item-row { font-size: 0.93em; }
+    }
+
+    /* --- The card-shaped sheet: 2400 x 1600 (3:2, the game gallery's box), used live on wide screens and for the PNG --- */
+    .sheet {
+      position: relative;
+      width: 2400px;
+      height: 1600px;
+      box-sizing: border-box;
+      background: #0d0a0e;
+      border: 2px solid var(--accent-soft);
+      padding: 24px 40px 40px 40px;
+      overflow: hidden;
+      color: var(--text);
+      transform-origin: 0 0;
+      --set: calc(5 * var(--circle-size) + 4 * var(--circle-gap));
+    }
+    .sheet .category-block { margin-bottom: 0; }
+    .sheet .item-row { min-height: var(--row-h); }
+    .sheet-header {
+      box-sizing: border-box;
+      height: 120px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .sheet-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .sheet-title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+      text-shadow: 0 2px 12px #0009;
+      user-select: none;
+    }
+    .sheet-title .crest-img { height: 64px; }
+    .sheet .name-entry { font-size: 22px; }
+    .sheet .name-entry input { width: 300px; max-width: none; }
+    .sheet-name-static { font-size: 22px; color: var(--text); font-weight: 600; }
+    .sheet-name-static .lbl { color: var(--muted); font-weight: 500; }
+    .sheet-export .circle.selected { box-shadow: none; }
+    .sheet .category-roles .role { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+    .sheet .legend { font-size: 20px; margin: 0; gap: 26px; justify-content: center; flex-wrap: nowrap; }
+    .sheet-cols {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: 16px;
+      height: 1896px;
+    }
+    .cat-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+    #sheet-wrap { display: none; position: relative; overflow: hidden; margin: 0 auto; }
+    .sheet-bar { display: none; }
+    @media (min-width: 1100px) {
+      .kinklist-container { max-width: 2440px; box-sizing: border-box; padding: 0.8em 0.5em 2em 0.5em; }
+      .kinklist-header { display: none; }
+      .categories-grid { display: none; }
+      #sheet-wrap { display: block; }
+      .sheet-bar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+    }
+    /* SexValues: the quiz, and its line on the picture */
+    .sv-line { display: flex; align-items: center; justify-content: center; gap: 18px; height: 28px; margin-top: 6px; font-size: 0.95em; color: var(--muted); white-space: nowrap; }
+    .sv-line .sv-lbl { color: var(--accent); font-weight: 700; letter-spacing: .02em; }
+    .sv-line b { color: var(--text); }
+    .sv-line:empty { visibility: hidden; }
+    .sheet .sv-line { display: grid; grid-template-columns: auto repeat(5, 1fr); gap: 16px; align-items: end; font-size: 16px; }
+    .sheet-header { height: 154px; }  /* + the SexValues row */
+    .sheet-cols { height: 1862px; }
+    .sv-mini { display: grid; gap: 4px; min-width: 0; }
+    .sv-ends { display: flex; justify-content: space-between; gap: 6px; font-size: 14px; color: var(--muted); white-space: nowrap; }
+    /* both ends in their own colour at full strength (faded or grey was hard to read); the side you lean to bold */
+    .sv-ends .win { font-weight: 700; }
+    html.kc-light .sv-ends span { color: var(--text) !important; }
+    .sv-mini .sv-track { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; background: #ffffff14; }
+    .sv-mini .sv-track i { flex: none; height: 100%; border-radius: 0; }
+    .export-btn.sv-open { background: transparent; border: 1.5px solid var(--accent); color: var(--text); margin-right: 8px; }
+    .sv-modal { position: fixed; inset: 0; z-index: 50; background: #000c; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .sv-card { width: min(640px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--block); border: 1.5px solid var(--accent-soft); border-radius: var(--border-radius); padding: 22px 24px; box-shadow: var(--shadow); }
+    .sv-top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .sv-top b { color: var(--accent); font-size: 1.15em; }
+    .sv-top .sv-prog { color: var(--muted); font-size: .9em; margin-left: auto; }
+    .sv-x { background: none; border: 0; color: var(--muted); font-size: 1.2em; cursor: pointer; }
+    .sv-q { font-size: 1.25em; font-weight: 600; line-height: 1.35; min-height: 3.2em; margin: 6px 0 16px; }
+    .sv-ans { display: grid; gap: 8px; }
+    .sv-ans button { font: inherit; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #ffffff22; background: #ffffff08; color: var(--text); cursor: pointer; text-align: left; }
+    .sv-ans button:hover, .sv-ans button.on { border-color: var(--accent); background: var(--accent-soft); }
+    .sv-ans button kbd { color: var(--muted); font: inherit; font-size: .85em; margin-right: 8px; }
+    .sv-nav { display: flex; gap: 8px; margin-top: 14px; }
+    .sv-nav button { font: inherit; padding: 8px 14px; border-radius: 9px; border: 1px solid #ffffff2a; background: none; color: var(--text); cursor: pointer; }
+    .sv-nav .sv-go { margin-left: auto; border-color: var(--accent); }
+    .sv-bars { display: grid; gap: 10px; margin: 6px 0 4px; }
+    .sv-bars .sv-ends { font-size: .95em; }
+    .sv-bars .sv-track { height: 10px; }
+    .sv-credit { margin-top: 14px; font-size: .78em; color: var(--muted-dim); }
+    .sv-credit a { color: var(--muted); }
+    /* Badges, and keeping the card */
+    .sheet-header { height: 188px; }  /* + the SexValues and badge rows */
+    .sheet-cols { height: 1278px; }
+    .kb-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; min-height: 30px; margin-top: 4px; }
+    .kb-line:empty { visibility: hidden; }
+    .kb-pill { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 13px; border: 1.5px solid var(--accent); color: var(--text); font-size: 15px; font-weight: 600; white-space: nowrap; background: var(--accent-faint, #e6b53a1f); box-sizing: border-box; }
+    .kb-groups { display: grid; gap: 14px; }
+    .kb-group h4 { margin: 0 0 6px; color: var(--muted); font-size: .85em; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .kb-group div { display: flex; flex-wrap: wrap; gap: 7px; }
+    .kb-group button { font: inherit; font-size: .95em; padding: 6px 12px; border-radius: 16px; border: 1.5px solid #ffffff2a; background: none; color: var(--text); cursor: pointer; }
+    .kb-group button.on { border-color: var(--accent); background: var(--accent-soft); }
+    select.kc-keep { font: inherit; font-size: .95em; font-weight: 700; height: 2.4em; padding: 0 .8em; border-radius: 10px; border: 1.5px solid var(--accent); background: var(--block); color: var(--text); cursor: pointer; margin-right: 8px; }
+    /* About you: badges and SexValues on the page; the account strip */
+    .kc-profile { display: grid; gap: 18px; margin: 0 0 22px; }
+    .kc-panel { background: var(--block); border-radius: var(--border-radius); box-shadow: var(--shadow); border: 1px solid #ffffff10; overflow: hidden; }
+    .kc-panel-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 14px 20px; border-bottom: 1px solid #ffffff12; color: var(--accent); font-weight: 700; font-size: 1.12em; }
+    .kc-panel-head .kc-sub { color: var(--muted-dim); font-weight: 500; font-size: .74em; }
+    .kc-panel-head .kc-count { margin-left: auto; color: var(--muted); font-size: .78em; font-weight: 600; }
+    .kc-badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px 26px; padding: 16px 20px 20px; }
+    .kc-bgroup { display: grid; gap: 7px; align-content: start; }
+    .kc-glabel { color: var(--muted); font-size: .76em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .kc-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+    .kc-pill { font: inherit; font-size: .92em; padding: 6px 13px; border-radius: 17px; border: 1.5px solid #ffffff26; background: none; color: var(--text); cursor: pointer; }
+    .kc-pill:hover { border-color: var(--accent-soft); }
+    .kc-pill.on { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+    .kc-svbars { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 26px; padding: 16px 20px 6px; }
+    .kc-svbars .sv-ends { font-size: .86em; }
+    .kc-svbars .sv-track { height: 8px; }
+    .kc-scale { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 20px 4px; color: var(--muted); font-size: .84em; }
+    .kc-scale i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+    .kc-statements { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); column-gap: 30px; padding: 2px 20px 8px; }
+    .kc-st { display: flex; align-items: center; gap: 14px; padding: 8px 0; border-bottom: 1px solid #ffffff0d; }
+    .kc-st-text { flex: 1; font-size: .95em; line-height: 1.3; }
+    .kc-dots { display: flex; gap: 7px; flex: none; }
+    .kc-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--c); background: transparent; opacity: .6; cursor: pointer; padding: 0; }
+    .kc-dot:hover { opacity: 1; }
+    .kc-dot.on { background: var(--c); opacity: 1; box-shadow: 0 0 0 2px #fff, 0 0 8px 2px #e6b53a70; }
+    .kc-credit { padding: 4px 20px 14px; color: var(--muted-dim); font-size: .78em; }
+    .kc-credit a { color: var(--muted); }
+    .kc-account { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; font-size: .95em; }
+    .kc-discord { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 10px; background: #5865f2; color: #fff; font-weight: 700; text-decoration: none; }
+    .kc-discord:hover { background: #4752c4; }
+    .kc-me { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+    .kc-me img { width: 28px; height: 28px; border-radius: 50%; }
+    .kc-status { color: var(--muted); font-size: .9em; }
+    .kc-link { font: inherit; font-size: .88em; background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; }
+    .kc-own { font: inherit; font-weight: 700; padding: 7px 12px; border-radius: 9px; border: 1.5px solid var(--accent); background: none; color: var(--text); cursor: pointer; }
+    .sheet-bar { justify-content: space-between !important; align-items: center; gap: 16px; }
+    .sheet .sv-line .kc-hint, .sheet .kb-line .kc-hint { color: var(--muted-dim); font-size: 15px; font-style: italic; grid-column: 1 / -1; justify-self: center; }
+    @media (max-width: 700px) {
+      .kc-statements { grid-template-columns: 1fr; }
+      .kc-dot { width: 24px; height: 24px; }
+      .kc-panel-head .kc-count { margin-left: 0; }
+    }
+    /* Several cards, one per vibe */
+    .sheet .name-entry input { width: 220px; }
+    .sheet .name-entry .kc-vibe-in { width: 190px; }
+    .kc-vibe-lbl { margin-left: 10px; }
+    .sheet-name-static .kc-vibe-static { margin-left: 14px; }
+    .kc-cards-pick { font: inherit; font-size: .95em; font-weight: 600; height: 2.3em; padding: 0 .6em; border-radius: 9px; border: 1.5px solid var(--accent); background: var(--block); color: var(--text); max-width: 15em; cursor: pointer; }
+    .kc-btn { font: inherit; font-size: .9em; font-weight: 700; padding: 7px 11px; border-radius: 9px; border: 1.5px solid var(--c, var(--accent)); background: none; color: var(--text); cursor: pointer; white-space: nowrap; }
+    .kc-btn:hover { box-shadow: inset 0 0 0 99px #ffffff12; }
+    .kc-btn:disabled { opacity: .5; cursor: default; }
+    .kinklist-header .name-entry { flex-wrap: wrap; row-gap: .5em; }
+    .kc-pair { display: inline-flex; align-items: center; gap: .5em; min-width: 0; }
+    .kc-pair .kc-vibe-lbl { margin-left: 0; }
+    .kinklist-header > * { min-width: 0; max-width: 100%; }
+    .kinklist-header .legend { flex-wrap: wrap; }
+    /* Your look */
+    .sheet { background-color: var(--sheet-bg, #0d0a0e); background-image: var(--sheet-bg-image, none); background-size: cover; background-position: center; border-color: var(--sheet-border, var(--accent-soft)); box-shadow: var(--sheet-frame, none); }
+    html.kc-font .sheet, html.kc-font .categories-grid, html.kc-font .kinklist-title { font-family: var(--kc-font); }
+    .circle.selected { border-color: var(--ring, #fff); }
+    html.kc-shape-rounded .circle, html.kc-shape-rounded .legend-circle { border-radius: 30%; }
+    html.kc-shape-square .circle, html.kc-shape-square .legend-circle { border-radius: 3px; }
+    html.kc-shape-diamond .circle, html.kc-shape-diamond .legend-circle { border-radius: 2px; transform: rotate(45deg) scale(.8); }
+    .circle.love, .legend-circle.love { --lvl: var(--level-love); }
+    .circle.like, .legend-circle.like { --lvl: var(--level-like); }
+    .circle.curious, .legend-circle.curious { --lvl: var(--level-curious); }
+    .circle.soft, .legend-circle.soft { --lvl: var(--level-soft); }
+    .circle.hard, .legend-circle.hard { --lvl: var(--level-hard); }
+    html.kc-glyph .circle, html.kc-glyph .legend-circle { background: none !important; border-color: transparent !important; box-shadow: none !important; border-radius: 0; overflow: visible; }
+    html.kc-glyph .legend-circle { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+    html.kc-glyph .circle::before, html.kc-glyph .legend-circle::before { display: block; color: var(--lvl); font-family: 'Segoe UI Symbol', 'Apple Symbols', 'Noto Sans Symbols 2', 'DejaVu Sans', sans-serif; line-height: 1; text-align: center; }
+    html.kc-glyph .circle::before { font-size: calc(var(--circle-size) * 1.3); }
+    html.kc-glyph .legend-circle::before { font-size: 1.35em; }
+    html.kc-glyph .circle.selected::before { text-shadow: 0 0 1.5px var(--ring, #fff), 0 0 1.5px var(--ring, #fff), 0 0 1.5px var(--ring, #fff), 0 0 7px var(--accent); }
+    html.kc-shape-heart .circle::before, html.kc-shape-heart .legend-circle::before { content: '\2665\FE0E'; }
+    html.kc-shape-spade .circle::before, html.kc-shape-spade .legend-circle::before { content: '\2660\FE0E'; }
+    html.kc-shape-star .circle::before, html.kc-shape-star .legend-circle::before { content: '\2605\FE0E'; }
+    .kc-look-body { display: grid; gap: 16px; padding: 16px 20px 20px; }
+    .kc-look-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .kc-look-row > .kc-glabel { min-width: 10em; }
+    .kc-themes { display: flex; flex-wrap: wrap; gap: 8px; }
+    .kc-theme { font: inherit; font-size: .9em; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 18px; border: 1.5px solid #ffffff26; background: none; color: var(--text); cursor: pointer; }
+    .kc-theme i { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, var(--g) 0 45%, var(--k) 45% 70%, var(--a) 70%); border: 1.5px solid var(--a); }
+    .kc-theme.on { border-color: var(--accent); background: var(--accent-soft); }
+    .kc-colors { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+    .kc-look-body label { display: inline-flex; align-items: center; gap: 7px; font-size: .92em; color: var(--muted); }
+    .kc-look-body input[type=color] { width: 34px; height: 28px; padding: 0; border: 1.5px solid #ffffff30; border-radius: 7px; background: none; cursor: pointer; }
+    .kc-look-body select { font: inherit; font-size: .95em; height: 2.2em; padding: 0 .5em; border-radius: 8px; border: 1.5px solid #ffffff30; background: var(--block); color: var(--text); cursor: pointer; }
+    .kc-look-body input[type=range] { width: 120px; accent-color: var(--accent); }
+    .kc-ai-in { flex: 1 1 260px; min-width: 0; font: inherit; padding: 8px 12px; border-radius: 9px; border: 1.5px solid #ffffff26; background: #00000040; color: var(--text); }
+    .kc-ai-in:focus { outline: none; border-color: var(--accent); }
+    .kc-panel-head .kc-head-btn { margin-left: auto; }
+    .kc-note { color: var(--muted-dim); font-size: .85em; }
+    html.kc-light .sheet-title, html.kc-light .kinklist-title, html.kc-light .item-name { text-shadow: none; }
+    html.kc-light .crest-img { filter: none; }
+    /* html2canvas paints a box's shadow under the box too: through see-through boxes it showed as a band */
+    html.kc-custom .sheet-export .category-block { box-shadow: none; }
+    /* 3:2 picture: a bigger header to match the bigger text */
+    .sheet { padding: 20px 28px 24px 28px; }
+    .sheet-header { margin-bottom: 12px; }
+    .sheet-top { gap: 30px; }
+    .sheet-title { font-size: 42px; }
+    .sheet-title .crest-img { height: 80px; }
+    .sheet .name-entry, .sheet-name-static { font-size: 30px; }
+    .sheet .name-entry input { width: 200px; }
+    .sheet .name-entry .kc-vibe-in { width: 170px; }
+    /* the legend sits on the title row, small and compact, between the title and the name */
+    .sheet .sheet-top .legend { font-size: 20px; gap: 18px; flex: 0 0 auto; margin: 0 auto; }
+    .sheet .sheet-top .legend-item { white-space: nowrap; }
+    .sheet-top > .name-entry, .sheet-top > .sheet-name-static { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* SexValues: big, full-colour labels over the bars */
+    .sheet .sv-line { height: 44px; font-size: 24px; gap: 22px; }
+    .sheet .sv-ends { font-size: 24px; }
+    .sheet .sv-mini { gap: 5px; }
+    .sheet .sv-mini .sv-track { height: 10px; border-radius: 5px; }
+    /* badges: clear of the SexValues bars above them */
+    .sheet .kb-line { gap: 8px; min-height: 36px; margin-top: 14px; }
+    .sheet .kb-pill { height: 36px; padding: 0 16px; border-radius: 18px; font-size: 20px; border-width: 2px; }
+    /* html2canvas draws text ~3px lower than the browser: on the picture the pill's text is lifted back to the middle */
+    .sheet-export .kb-pill { padding-bottom: 6px; }
+    .sheet .sv-line .kc-hint, .sheet .kb-line .kc-hint { font-size: 20px; }
+    /* ...and boxes that spend their height on kinks, not on padding */
+    .sheet .category-header { padding: 0.38em 1em 0.22em 0.8em; }
+    .sheet .category-header .cat-icon { min-height: 1.05em; }
+    .sheet .category-roles { padding-top: 3px; padding-bottom: 1px; min-height: 1.45em; }
+    .sheet .category-roles.mutual-sub { padding-top: 3px; min-height: 1.3em; }
+    .sheet .category-items { padding: 1px 0 5px 0; }
+    .sheet .item-row { padding-top: 1px; padding-bottom: 1px; line-height: 1.2; }
+    /* AI fill, compare, undo, find */
+    .kc-ai-body { display: grid; gap: 10px; padding: 16px 20px 12px; }
+    .kc-ai-body textarea { resize: vertical; min-height: 4.5em; line-height: 1.4; }
+    .kc-ai-go { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+    .kc-ai-out:empty, .kc-cmp-out:empty { display: none; }
+    .kc-ai-out, .kc-cmp-out { display: grid; gap: 9px; padding: 4px 20px 18px; }
+    .kc-ai-sum, .kc-cmp-sum { font-size: 1.02em; }
+    .kc-ai-grp { line-height: 1.5; font-size: .94em; }
+    .kc-ai-lvl { display: inline-block; min-width: 6.5em; font-weight: 700; color: var(--c); }
+    .kc-ai-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .kc-cmp-body { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 16px 20px 12px; }
+    .kc-cmp-grp h5 { margin: 6px 0 6px; font-size: .95em; color: var(--c); }
+    .kc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .kc-chip { font-size: .86em; padding: 4px 10px; border-radius: 13px; border: 1.5px solid var(--c); background: none; }
+    .kc-pct { font-size: 1.3em; font-weight: 800; color: var(--accent); }
+    .kc-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .kc-tools .kc-btn { padding: 6px 10px; font-size: 1em; }
+    .kc-find { font: inherit; font-size: .92em; width: 11em; padding: 7px 11px; border-radius: 9px; border: 1.5px solid #ffffff26; background: var(--block); color: var(--text); }
+    .kc-find:focus { outline: none; border-color: var(--accent); }
+    .item-row.kc-miss { opacity: .2; }
+    .item-row.kc-hit { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 8px; background: var(--accent-faint, #e6b53a1f); }
+    /* Feedback */
+    .kc-fb-btn { position: fixed; right: 18px; bottom: 18px; z-index: 40; font: inherit; font-weight: 700; padding: 11px 18px; border-radius: 24px; border: 1.5px solid var(--accent); background: var(--block); color: var(--text); box-shadow: var(--shadow); cursor: pointer; }
+    .kc-fb-btn:hover { background: var(--accent-soft); }
+    /* JARVIS's tour */
+    .kc-tour-btn { position: fixed; left: 18px; bottom: 18px; z-index: 40; font: inherit; font-weight: 700; padding: 11px 18px; border-radius: 24px; border: 1.5px solid #e8c56a; background: var(--block); color: #e8c56a; box-shadow: var(--shadow); cursor: pointer; }
+    .kc-tour-btn:hover { background: #e8c56a22; }
+    #guided-tour { position: fixed; inset: 0; z-index: 200; isolation: isolate; }
+    #guided-tour[hidden] { display: none !important; }
+    #guided-tour .tour-shade { position: fixed; z-index: 200; background: #04060ecc; }
+    #guided-tour .tour-hole { position: fixed; border-radius: 10px; pointer-events: none; z-index: 201; box-shadow: 0 0 0 2px #a78bfa, 0 0 28px #4ab3ff99, 0 0 80px #8a5cf644; animation: tour-pulse 1.6s ease-in-out infinite; }
+    @keyframes tour-pulse { 50% { box-shadow: 0 0 0 2px #e8c56a, 0 0 36px #a78bfaaa, 0 0 90px #4ab3ff55; } }
+    #guided-tour .tour-card { position: fixed; z-index: 210; box-sizing: border-box; width: min(420px, calc(100vw - 24px)); max-height: min(60vh, 340px); overflow-y: auto; padding: 14px 16px 12px; border-radius: 12px; background: linear-gradient(155deg, #1a1228f5 0%, #12151ef2 45%, #0d0f13fa 100%); border: 1px solid #8a5cf688; box-shadow: 0 0 40px #8a5cf655, 0 20px 60px #000c; outline: none; font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #c5cad6; }
+    .tour-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 11px; color: #9aa3b5; }
+    .tour-mark { color: #e8c56a; font-size: 14px; text-shadow: 0 0 12px #e8c56a88; }
+    .tour-voice { letter-spacing: .22em; font-weight: 600; color: #c4b5fd; }
+    .tour-count { margin-left: auto; font-variant-numeric: tabular-nums; }
+    .tour-mute, .tour-skip { background: transparent; border: 1px solid #ffffff22; padding: 2px 8px; font-size: 11px; cursor: pointer; border-radius: 4px; color: #9aa3b5; }
+    .tour-title { margin: 0 0 6px; font-size: 1.15rem; color: #fff; }
+    .tour-body { margin: 0 0 10px; }
+    .tour-wave { display: flex; gap: 3px; height: 14px; align-items: flex-end; margin-bottom: 10px; opacity: .35; }
+    #guided-tour.speaking .tour-wave { opacity: 1; }
+    .tour-wave span { width: 3px; height: 4px; background: linear-gradient(#4ab3ff, #a78bfa); border-radius: 2px; }
+    #guided-tour.speaking .tour-wave span { animation: tour-wave .9s ease-in-out infinite; }
+    .tour-wave span:nth-child(2) { animation-delay: .12s !important; }
+    .tour-wave span:nth-child(3) { animation-delay: .24s !important; }
+    .tour-wave span:nth-child(4) { animation-delay: .36s !important; }
+    .tour-wave span:nth-child(5) { animation-delay: .48s !important; }
+    @keyframes tour-wave { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+    .tour-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .tour-back, .tour-next { font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 8px; cursor: pointer; border: 1px solid #ffffff33; background: transparent; color: #c5cad6; }
+    .tour-back:disabled { opacity: .4; cursor: default; }
+    .tour-next { min-width: 88px; font-weight: 700; border-color: #8a5cf6; background: #8a5cf6; color: #fff; }
+    .kc-fb-kinds { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .kc-fb-kinds button { font: inherit; padding: 6px 13px; border-radius: 17px; border: 1.5px solid #ffffff26; background: none; color: var(--text); cursor: pointer; }
+    .kc-fb-kinds button.on { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+    .kc-fb-text { width: 100%; min-height: 120px; box-sizing: border-box; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #ffffff26; background: #00000040; color: var(--text); resize: vertical; }
+    .kc-fb-text:focus, .kc-fb-name:focus { outline: none; border-color: var(--accent); }
+    .kc-fb-name { width: 100%; box-sizing: border-box; font: inherit; margin-top: 10px; padding: 9px 12px; border-radius: 10px; border: 1.5px solid #ffffff26; background: #00000040; color: var(--text); }
+    .kc-fb-who { margin-top: 10px; color: var(--muted); font-size: .9em; }
+  </style>
+  <style>/* our copy has no server: the AI is left out, not shown dead */ #kc-ai, .kc-look-row:has(#kc-ai-look) { display: none !important; }</style>
+</head>
+<body>
+  <div class="kinklist-container" id="kinklist-main">
+    <div class="kinklist-header" id="kinklist-header">
+      <div class="kinklist-title" id="kinklist-title">
+        <img class="crest-img" id="crest-img" alt="The Blacked Covenant"
+             src="crest.png">
+        <span>The Blacked Covenant · Kink List</span>
+        <span class="kinklist-count" id="kinklist-count"></span>
+      </div>
+      <form class="name-entry" autocomplete="off" onsubmit="return false;">
+        <span class="kc-pair"><label for="kinklist-name">Name:</label>
+        <input id="kinklist-name" type="text" maxlength="32" placeholder="(optional)"></span>
+        <span class="kc-pair"><label for="kinklist-vibe" class="kc-vibe-lbl">Vibe:</label>
+        <input id="kinklist-vibe" class="kc-vibe-in" type="text" maxlength="24" placeholder="(optional)"></span>
+      </form>
+      <div class="legend" id="legend-bar">
+        <span class="legend-item"><span class="legend-circle love"></span>Love</span>
+        <span class="legend-item"><span class="legend-circle like"></span>Like</span>
+        <span class="legend-item"><span class="legend-circle curious"></span>Curious</span>
+        <span class="legend-item"><span class="legend-circle soft"></span>Soft limit</span>
+        <span class="legend-item"><span class="legend-circle hard"></span>Hard limit</span>
+      </div>
+      <div class="kc-account"></div>
+      <div class="kc-tools"></div>
+      <button class="export-btn" id="export-png-btn" title="Save your list as a PNG picture">Export as PNG</button>
+    </div>
+    <div class="sheet-bar"><div class="kc-account"></div><div class="kc-tools"></div><button class="export-btn" id="export-png-btn-wide" title="Save your list as a 2400 x 1600 PNG picture">Export as PNG</button></div>
+    <section class="kc-profile" id="kc-profile" aria-label="About you"></section>
+    <div id="sheet-wrap"></div>
+    <div class="categories-grid" id="categories-grid">
+      <!-- Categories go here -->
+    </div>
+  </div>
+  <script>
+    const CREST_URL = "crest.png";
+    let crestDataUrl = null;
+    // Pre-load the crest as a data URL so the PNG export can include it without tainting the canvas
+    // The crest travels inside the page: a sandboxed page (origin null) is refused when it fetches it.
+    const CREST_DATA = "data:image/webp;base64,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";
+    crestDataUrl = CREST_DATA;
+    const crestPromise = Promise.resolve(CREST_DATA);
+    const crestFetchUnused = (function loadCrestData() {
+      try {
+        return null && fetch(CREST_URL).then(r => r.ok ? r.blob() : Promise.reject()).then(blob => new Promise(res => {
+          const fr = new FileReader();
+          fr.onload = () => { crestDataUrl = fr.result; res(crestDataUrl); };
+          fr.onerror = () => res(null);
+          fr.readAsDataURL(blob);
+        })).catch(() => null);
+      } catch (e) { return Promise.resolve(null); }
+    })();
+
+    const LEGEND = [
+      { key: 'love', label: 'Love', color: '#fa5ca4' },
+      { key: 'like', label: 'Like', color: '#42d98b' },
+      { key: 'curious', label: 'Curious', color: '#ffd84a' },
+      { key: 'soft', label: 'Soft limit', color: '#ff8c32' },
+      { key: 'hard', label: 'Hard limit', color: '#e5303a' }
+    ];
+    const LEGEND_INDEX = LEGEND.reduce((acc, v, idx) => (acc[v.key]=idx,acc), {});
+
+    // Sheet geometry (CSS px)
+    const SHEET_W = 2400, SHEET_H = 1600;
+    const COL_H_BASE = 1344;                             // 1600 - border 4 - padding 44 - title row 96 - SexValues 50 - one badge row 50 - margin 12
+    const KB_ROW = 44;                                   // each further badge row: a 36px pill and 8px between
+    let COL_H = COL_H_BASE;                              // set by getLayout for the badges on the card
+    const COLS = 4;
+    const COL_W = (SHEET_W - 4 - 56 - 16 * (COLS - 1)) / COLS; // inner width (28px padding each side) minus the 16px gaps, over the columns
+    const COL_GAP_MIN = 12;                              // minimum space between boxes in a column
+    const K_MIN = 15 / 18;                               // dots never below 15px, names never below ~14px
+    const ROW_NATURAL = 1.35 * 1.04 * 17;                // rows a tight table, 1.35x the text, so the text can be big
+    const K_MAX = 1.8;                                   // the text grows up to 1.8x the page's own, while it fits
+    const NAME_SQUEEZE = 1.1;                            // a long name may be squeezed 10% to fit beside its dots, never more
+
+    /* SexValues (https://sexvalues.github.io) - questions and scoring, MIT License:
+       Copyright (C) 2021 CIA-256; Copyright (C) 2017-2019 8values <https://8values.github.io/>.
+       Each entry: [statement, axis, +1/-1 toward the axis's first value]. */
+    const SV_QUESTIONS = [["I would have relationships with men.","attract",1],["I could imagine myself in a sexual scenario with a man.","attract",1],["I find myself attracted to muscular bodies.","attract",1],["The benis only makes it better! (I like dick)","attract",1],["I find myself attracted to soft skin, feminine clothing.","attract",-1],["I could imagine myself in a sexual scenario with a woman.","attract",-1],["I would have relationships with women.","attract",-1],["I sometimes find myself dreaming about lewd scenarios.","drive",1],["I would have sex on a regular basis.","drive",1],["I masturbate at least once a day.","drive",1],["I watch pornographic content.","drive",1],["I find myself repulsed by the idea of sex.","drive",-2],["I could say 'chastity' is my virtue.","drive",-2],["I like the idea of having power over someone.","dominant",1],["I (would) enjoy someone having control over me.","dominant",-1],["I wouldn't be comfortable with getting dominated.","dominant",1],["I have frowned-upon kinks/fetishes.","deviance",1],["I belong to sub-communities associated with deviances.","deviance",1],["I (would) enjoy degrading or getting degraded.","deviance",1],["I (would) enjoy inflicting pain or having pain inflicted on me.","deviance",1],["I consider myself vanilla.","deviance",-2],["I find most of fetishes disgusting.","deviance",-1],["I might be too boring for some people in the bedroom.","deviance",-1],["I could only be lewd to my partner(s).","affect",1],["Sex should be a romantic topic.","affect",1],["I am okay with the idea of hook-ups or one-night stands.","affect",-1],["Sex is more about the pleasure than the intimacy.","affect",-1]];
+    const SV_AXES = [
+      // Each side its own colour (lc: the left one, rc: the right), so a bar reads as a scale, not progress.
+      { key: 'attract', name: 'Attraction', plus: 'Masculine', minus: 'Feminine', lc: '#ff8fc8', rc: '#7b8cff' },
+      { key: 'drive', name: 'Sex drive', plus: 'Hypersexual', minus: 'Hyposexual', lc: '#8fd3ff', rc: '#ff4f9a' },
+      { key: 'dominant', name: 'Dominance', plus: 'Dominant', minus: 'Submissive', lc: '#c59bff', rc: '#e0344f' },
+      { key: 'deviance', name: 'Deviance', plus: 'Deviant', minus: 'Pure', lc: '#f2e9f5', rc: '#a64dff' },
+      { key: 'affect', name: 'Affection', plus: 'Affectionate', minus: 'Hedonist', lc: '#ffc04d', rc: '#ff6fb5' },
+    ];
+    const SV_CHOICES = [['Strongly agree', 1], ['Agree', 0.5], ['Neutral', 0], ['Disagree', -0.5], ['Strongly disagree', -1]];
+    let svAnswers = SV_QUESTIONS.map(() => null);
+    const KB_GROUPS = [["Play",[[0,"RP"],[1,"Silent"],[2,"Semi-RP"],[3,"Voice"],[4,"Text only"],[5,"Lurker"]]],["RP length",[[6,"One-liners"],[7,"Short"],[8,"Paragraphs"],[9,"Novella"]]],["Approach",[[10,"Ask to RP"],[11,"Free-Use"],[12,"Talk first"],[42,"RP first"],[13,"Open to offers"],[14,"DMs open"],[15,"DMs closed"],[16,"Friends first"]]],["Role",[[17,"Dom"],[18,"Sub"],[19,"Switch"],[20,"Brat"],[21,"Pet"],[22,"Owner"],[23,"Top"],[24,"Bottom"]]],["Status",[[25,"Single"],[26,"Taken"],[66,"Married"],[65,"Collared"],[27,"Poly"],[28,"Looking"],[29,"Not looking"]]],["Vibe",[[30,"Romantic"],[31,"Rough"],[32,"Kinky"],[33,"Vanilla"],[34,"Shy"],[35,"Flirty"],[36,"Wild"],[37,"Sweet"]]],["When",[[43,"Mornings"],[44,"Afternoons"],[45,"Evenings"],[40,"Late nights"],[38,"Weekdays"],[39,"Weekends"],[46,"Every day"],[41,"Often AFK"]]],["Scene length",[[59,"Quickies"],[60,"30-min scenes"],[61,"1-2 hour scenes"],[62,"3+ hour scenes"],[63,"All-nighters"],[64,"Multi-day stories"]]],["Time zone",[[47,"EST"],[48,"CST"],[49,"MST"],[50,"PST"],[51,"BRT"],[52,"GMT"],[53,"CET"],[54,"EET"],[55,"IST"],[56,"SGT"],[57,"JST"],[58,"AEST"]]]];
+    // what a scene length or time zone badge means, shown on hover where it is picked
+    const KB_TIPS = {59:"Short and sweet, 15 minutes or so",62:"Long scenes, three hours or more",63:"Settle in: scenes that run all night",64:"One story played out over several sessions",47:"US & Canada East (UTC-5)",48:"US Central (UTC-6)",49:"US Mountain (UTC-7)",50:"US & Canada West (UTC-8)",51:"Brazil (UTC-3)",52:"UK & Ireland (UTC+0)",53:"Central Europe (UTC+1)",54:"Eastern Europe (UTC+2)",55:"India (UTC+5:30)",56:"Singapore, Philippines, Malaysia (UTC+8)",57:"Japan & Korea (UTC+9)",58:"Australia East (UTC+10)"};
+    const kbTip = (code) => KB_TIPS[code] ? ' title="' + KB_TIPS[code] + '"' : '';
+    const KB_BY_CODE = new Map(KB_GROUPS.flatMap(([, list]) => list.map(([code, label]) => [code, label])));
+    let kbChosen = new Set();
+    let vibeValue = '';
+    let answers = {};
+    let nameValue = "";
+
+    function ready(fn) {
+      if (window.KINK_DATA && KINK_DATA.categories) fn();
+      else setTimeout(()=>ready(fn), 50);
+    }
+
+    function countAnswered(categories) {
+      let total = 0, answered = 0;
+      categories.forEach(cat => {
+        cat.items.forEach(item => {
+          total += (item.mutual ? 1 : 2);
+          const arr = answers[item.code];
+          if (item.mutual) {
+            if (arr && arr[0]) answered += 1;
+          } else {
+            if (arr && arr[0]) answered += 1;
+            if (arr && arr[1]) answered += 1;
+          }
+        });
+      });
+      return {answered, total};
+    }
+
+    ready(() => {
+      const grid = document.getElementById('categories-grid');
+      const categories = KINK_DATA.categories;
+      const KNOWN_CODES = new Set(categories.flatMap((c) => c.items.map((it) => String(it.code))));
+      const countSpan = document.getElementById('kinklist-count');
+      const wideMQ = window.matchMedia('(min-width: 1100px)');
+
+      function updateCounts() {
+        const {answered, total} = countAnswered(categories);
+        countSpan.textContent = `${answered}/${total}`;
+        document.querySelectorAll('.sheet-count').forEach(el => { el.textContent = `${answered}/${total}`; });
+      }
+
+      function renderAll() {
+        if (wideMQ.matches) {
+          renderLiveSheet();
+        } else {
+          grid.innerHTML = '';
+          categories.forEach(cat => {
+            grid.appendChild(renderCategory(cat));
+          });
+        }
+        updateCounts();
+        kcApplySearch();
+      }
+      function mutualSubHeader(label) {
+        const sub = document.createElement('div');
+        sub.className = "category-roles mutual mutual-sub";
+        sub.innerHTML = `<span></span><span class="role mutual" title="${label}">${label}</span>`;
+        return sub;
+      }
+      function renderCategory(cat) {
+        const block = document.createElement('div');
+        block.className = "category-block";
+        const header = document.createElement('div');
+        header.className = "category-header";
+        const icon = document.createElement('span');
+        icon.className = "cat-icon";
+        icon.innerHTML = cat.icon;
+        header.appendChild(icon);
+        header.appendChild(document.createTextNode(cat.name));
+        block.appendChild(header);
+
+        // Role headers on the exact same grid as the rows
+        const rolesDiv = document.createElement('div');
+        const mutualTop = !!(cat.roles && cat.roles.length === 1);
+        if (cat.roles && cat.roles.length === 2) {
+          rolesDiv.className = "category-roles";
+          rolesDiv.innerHTML = `
+            <span></span>
+            <span class="role side-a" title="${cat.roles[0]}">${cat.roles[0]}</span>
+            <span class="role side-b" title="${cat.roles[1]}">${cat.roles[1]}</span>
+          `;
+        } else if (mutualTop) {
+          rolesDiv.className = "category-roles mutual";
+          rolesDiv.innerHTML = `<span></span><span class="role mutual" title="${cat.roles[0]}">${cat.roles[0]}</span>`;
+        } else {
+          rolesDiv.className = "category-roles";
+        }
+        block.appendChild(rolesDiv);
+
+        const itemsDiv = document.createElement('div');
+        itemsDiv.className = "category-items";
+        // An "Into it" header goes above each run of mutual rows (unless the top header already covers it)
+        let prevMutual = mutualTop;
+        cat.items.forEach(item => {
+          const isMutual = !!item.mutual;
+          if (isMutual && !prevMutual) {
+            itemsDiv.appendChild(mutualSubHeader("Into it"));
+          }
+          prevMutual = isMutual;
+          itemsDiv.appendChild(renderItem(cat, item));
+        });
+        block.appendChild(itemsDiv);
+        return block;
+      }
+      function renderItem(cat, item) {
+        const row = document.createElement('div');
+        row.className = "item-row" + (item.mutual ? " mutual" : "");
+        const name = document.createElement('span');
+        name.className = "item-name";
+        name.textContent = item.name;
+        name.title = item.name + (item.desc && item.desc.trim() ? " — " + item.desc.trim() : "");
+        row.appendChild(name);
+
+        if (item.mutual) {
+          const circlesDiv = document.createElement('div');
+          circlesDiv.className = "item-circles";
+          circlesDiv.style.gridColumn = "2";
+          circlesDiv.appendChild(renderSideCircles(cat, item, 0, "mutual"));
+          row.appendChild(circlesDiv);
+        } else {
+          const circlesDivA = document.createElement('div');
+          circlesDivA.className = "item-circles";
+          circlesDivA.style.gridColumn = "2";
+          circlesDivA.appendChild(renderSideCircles(cat, item, 0, "a"));
+          row.appendChild(circlesDivA);
+
+          const circlesDivB = document.createElement('div');
+          circlesDivB.className = "item-circles";
+          circlesDivB.style.gridColumn = "3";
+          circlesDivB.appendChild(renderSideCircles(cat, item, 1, "b"));
+          row.appendChild(circlesDivB);
+        }
+        return row;
+      }
+      function renderSideCircles(cat, item, sideIdx, role) {
+        const sideDiv = document.createElement('div');
+        sideDiv.className = "side-circles" + (item.mutual ? " mutual" : "");
+        LEGEND.forEach((entry) => {
+          const circ = document.createElement('span');
+          circ.className = "circle " + entry.key + (getAnswer(item.code, sideIdx) === entry.key ? " selected" : "");
+          circ.title = entry.label + (item.mutual ? '' : ' - ' + sideName(cat, item, sideIdx));
+          circ.setAttribute('data-item', item.code);
+          circ.setAttribute('data-side', sideIdx);
+          circ.setAttribute('data-value', entry.key);
+          circ.setAttribute('tabindex', "0");
+          circ.setAttribute('role', 'button');
+          circ.setAttribute('aria-label', entry.label + " for " + item.name + (item.mutual ? "" : " (" + sideName(cat, item, sideIdx) + ")"));
+          circ.addEventListener('click', function(e) {
+            e.preventDefault();
+            handleCircleClick(item.code, sideIdx, entry.key);
+          });
+          circ.addEventListener('keydown', function(e) {
+            if (e.key === " " || e.key === "Enter") {
+              e.preventDefault();
+              handleCircleClick(item.code, sideIdx, entry.key);
+            }
+          });
+          sideDiv.appendChild(circ);
+        });
+        return sideDiv;
+      }
+      // "Dominant (Owner)": the section's side, with the item's own role when it has one
+      function sideName(cat, item, sideIdx) {
+        const side = (cat.roles && cat.roles[sideIdx]) || (sideIdx ? 'Receiving' : 'Giving');
+        const own = item.roles && item.roles[sideIdx];
+        return own && own !== side ? side + ' (' + own + ')' : side;
+      }
+      function getAnswer(code, sideIdx) {
+        if (!answers[code]) return undefined;
+        if (Array.isArray(answers[code])) {
+          return answers[code][sideIdx] || undefined;
+        }
+        return undefined;
+      }
+      function handleCircleClick(code, sideIdx, value) {
+        let arr = answers[code] ? answers[code].slice() : [];
+        if (!arr.length) arr = [undefined, undefined];
+        if (arr[sideIdx] === value) arr[sideIdx] = undefined;
+        else arr[sideIdx] = value;
+        if (!arr[0] && !arr[1]) delete answers[code];
+        else answers[code] = arr;
+        updateHash();
+        renderAll();
+      }
+
+      /* ---------- Sheet building, fitting and layout ---------- */
+
+      // A bare sheet whose fonts, dots and row height are scaled together by k
+      function makeSheet(k, rowH) {
+        const s = document.createElement('div');
+        s.className = 'sheet';
+        s.style.fontSize = (17 * k) + 'px';
+        s.style.setProperty('--circle-size', (18 * k) + 'px');
+        s.style.setProperty('--circle-gap', (3.5 * k) + 'px');
+        s.style.setProperty('--set-gap', (9 * k) + 'px');
+        s.style.setProperty('--row-pad-left', (9 * k) + 'px');
+        s.style.setProperty('--row-pad-right', (7 * k) + 'px');
+        s.style.setProperty('--row-h', rowH + 'px');
+        return s;
+      }
+
+      // Header: crest, title, count, name, legend (at most 136px with its margin)
+      function makeHeader(live, crestSrc) {
+        const h = document.createElement('div');
+        h.className = 'sheet-header';
+        const top = document.createElement('div');
+        top.className = 'sheet-top';
+        const title = document.createElement('div');
+        title.className = 'sheet-title';
+        const src = live ? CREST_URL : crestSrc;
+        if (src) {
+          const img = document.createElement('img');
+          img.className = 'crest-img';
+          img.alt = '';
+          img.src = src;
+          title.appendChild(img);
+        }
+        const t = document.createElement('span');
+        t.textContent = 'The Blacked Covenant · Kink List';
+        title.appendChild(t);
+        const cnt = document.createElement('span');
+        cnt.className = 'kinklist-count' + (live ? ' sheet-count' : '');
+        if (!live) {
+          const {answered, total} = countAnswered(categories);
+          cnt.textContent = `${answered}/${total}`;
+        }
+        if (live) title.appendChild(cnt);
+        top.appendChild(title);
+
+        if (live) {
+          const form = document.createElement('form');
+          form.className = 'name-entry';
+          form.setAttribute('autocomplete', 'off');
+          form.onsubmit = () => false;
+          const lab = document.createElement('label');
+          lab.textContent = 'Name:';
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.maxLength = 32;
+          inp.placeholder = '(optional)';
+          inp.value = nameValue;
+          inp.addEventListener('input', function() {
+            nameValue = inp.value;
+            nameInput.value = nameValue;
+            updateHash();
+          });
+          form.appendChild(lab);
+          form.appendChild(inp);
+          const vlab = document.createElement('label');
+          vlab.className = 'kc-vibe-lbl';
+          vlab.textContent = 'Vibe:';
+          const vin = document.createElement('input');
+          vin.type = 'text';
+          vin.maxLength = 24;
+          vin.placeholder = '(optional)';
+          vin.className = 'kc-vibe-in';
+          vin.title = 'What this card is for: "Soft day", "Feral", "Work nights"...';
+          vin.value = vibeValue;
+          vin.addEventListener('input', () => kcSetVibe(vin.value, vin));
+          form.appendChild(vlab);
+          form.appendChild(vin);
+          top.appendChild(form);
+          liveNameInput = inp;
+        } else {
+          const nm = document.createElement('div');
+          nm.className = 'sheet-name-static';
+          const lbl = document.createElement('span');
+          lbl.className = 'lbl';
+          lbl.textContent = 'Name: ';
+          if ((nameValue || '').trim()) {
+            nm.appendChild(lbl);
+            nm.appendChild(document.createTextNode(nameValue.trim()));
+          }
+          if (vibeValue && vibeValue.trim()) {
+            const vb = document.createElement('span');
+            vb.className = 'kc-vibe-static';
+            vb.innerHTML = '<span class="lbl">Vibe: </span>';
+            vb.appendChild(document.createTextNode(vibeValue.trim()));
+            nm.appendChild(vb);
+          }
+          top.appendChild(nm);
+        }
+        h.appendChild(top);
+
+        const lg = document.createElement('div');
+        lg.className = 'legend';
+        LEGEND.forEach(e => {
+          const item = document.createElement('span');
+          item.className = 'legend-item';
+          const c = document.createElement('span');
+          c.className = 'legend-circle ' + e.key;
+          item.appendChild(c);
+          item.appendChild(document.createTextNode(e.label));
+          lg.appendChild(item);
+        });
+        top.insertBefore(lg, title.nextSibling);
+        const sv = document.createElement('div');
+        sv.className = 'sv-line';
+        paintSvLine(sv, true);
+        h.appendChild(sv);
+        const kb = document.createElement('div');
+        kb.className = 'kb-line';
+        h.appendChild(kb);
+        h.style.height = (SHEET_H - 60 - COL_H) + 'px'; // the sheet - border 4 - padding 44 - margin 12 - the columns
+        requestAnimationFrame(() => paintKbLine(kb));
+        return h;
+      }
+
+      // Four columns of whole boxes; deck order kept inside a column
+      function makeCols(layout) {
+        const cols = document.createElement('div');
+        cols.className = 'sheet-cols';
+        cols.style.height = COL_H + 'px';
+        const colEls = Array.from({ length: COLS }, () => {
+          const c = document.createElement('div');
+          c.className = 'cat-col';
+          cols.appendChild(c);
+          return c;
+        });
+        categories.forEach((cat, i) => {
+          colEls[layout.assign[i]].appendChild(renderCategory(cat));
+        });
+        return cols;
+      }
+
+      // Shrink only a name that would reach its dots, a little at a time
+      function fitNames(root) {
+        root.querySelectorAll('.sheet-top > .sheet-name-static').forEach(n => {
+          n.style.fontSize = '';
+          let fs = parseFloat(getComputedStyle(n).fontSize);
+          while (n.scrollWidth > n.clientWidth + 0.5 && fs > 16) { fs -= 0.5; n.style.fontSize = fs + 'px'; }
+        });
+        root.querySelectorAll('.item-name').forEach(n => {
+          n.style.fontSize = '';
+          let fs = parseFloat(getComputedStyle(n).fontSize);
+          let guard = 0;
+          while (n.scrollWidth > n.clientWidth + 0.5 && fs > 10 && guard++ < 80) {
+            fs -= 0.25;
+            n.style.fontSize = fs + 'px';
+          }
+        });
+      }
+
+      function measureHeights(k, rowH) {
+        const host = document.createElement('div');
+        host.style.cssText = 'position:absolute;left:-10000px;top:0;visibility:hidden;';
+        const s = makeSheet(k, rowH);
+        const col = document.createElement('div');
+        col.style.width = COL_W + 'px';
+        s.appendChild(col);
+        const blocks = categories.map(c => renderCategory(c));
+        blocks.forEach(b => col.appendChild(b));
+        host.appendChild(s);
+        document.body.appendChild(host);
+        const hs = blocks.map(b => b.getBoundingClientRect().height);
+        // how far the longest name would have to be squeezed to fit beside its dots
+        hs.over = 1;
+        col.querySelectorAll('.item-name').forEach(n => { if (n.clientWidth) hs.over = Math.max(hs.over, n.scrollWidth / n.clientWidth); });
+        document.body.removeChild(host);
+        return hs;
+      }
+
+      // Every way to share the boxes among the columns, each column opening with the next
+      // unplaced box so no layout is tried twice; keep the one with the shortest tallest column
+      function partition(hs) {
+        const n = hs.length;
+        const tot = new Array(COLS).fill(0), cnt = new Array(COLS).fill(0), assign = new Array(n);
+        let best = null;
+        (function place(i, used) {
+          if (n - i < COLS - used) return; // every column gets a box
+          if (i === n) {
+            const mx = Math.max(...tot);
+            const sq = tot.reduce((a, v) => a + v * v, 0);
+            if (!best || mx < best.max - 0.01 || (Math.abs(mx - best.max) <= 0.01 && sq < best.sq)) best = { assign: assign.slice(), max: mx, sq };
+            return;
+          }
+          for (let c = 0; c <= Math.min(used, COLS - 1); c++) {
+            const add = hs[i] + (cnt[c] ? COL_GAP_MIN : 0);
+            if (best && tot[c] + add > best.max + 0.01) continue;
+            tot[c] += add; cnt[c]++; assign[i] = c;
+            place(i + 1, Math.max(used, c + 1));
+            tot[c] -= add; cnt[c]--;
+          }
+        })(0, 0);
+        return best;
+      }
+
+      function trial(k, rowH) {
+        const hs = measureHeights(k, rowH);
+        const p = partition(hs);
+        return { k, rowH, assign: p.assign, max: p.max, fit: p.max <= COL_H && hs.over <= NAME_SQUEEZE };
+      }
+
+      let LAYOUT = null;
+      const LAYOUTS = new Map();
+      function getLayout() {
+        const kbRows = kbRowsNeeded();
+        const key = kbRows + '|' + (typeof kcLookKey === 'function' ? kcLookKey() : '');
+        if (LAYOUTS.has(key)) { LAYOUT = LAYOUTS.get(key); COL_H = LAYOUT.colH; return LAYOUT; }
+        COL_H = COL_H_BASE - KB_ROW * (kbRows - 1);
+        let best = null;
+        // 1) the biggest text that fits: halve the range between a size that fits and one that does not
+        const smallest = trial(K_MIN, ROW_NATURAL * K_MIN);
+        if (smallest.fit) {
+          best = smallest;
+          let lo = K_MIN, hi = K_MAX;
+          for (let i = 0; i < 10; i++) {
+            const mid = (lo + hi) / 2;
+            const t = trial(mid, ROW_NATURAL * mid);
+            if (t.fit) { lo = mid; best = t; } else { hi = mid; }
+          }
+        }
+        if (best) {
+          // 2) use leftover height to give rows room, so the columns reach the bottom margin
+          let lo = best.rowH, hi = Math.min(best.rowH + 30, 58), keep = best;
+          for (let i = 0; i < 9; i++) {
+            const mid = (lo + hi) / 2;
+            const t = trial(best.k, mid);
+            if (t.fit) { lo = mid; keep = t; } else { hi = mid; }
+          }
+          best = keep;
+        } else {
+          // fonts and dots are at their floor: tighten the rows instead
+          let t = null;
+          for (let rowH = ROW_NATURAL * K_MIN; rowH >= 22; rowH -= 1) {
+            t = trial(K_MIN, rowH);
+            if (t.fit) { best = t; break; }
+          }
+          if (!best) best = t;
+        }
+        LAYOUT = best;
+        LAYOUT.colH = COL_H;
+        LAYOUTS.set(key, LAYOUT);
+        return LAYOUT;
+      }
+
+      /* ---------- Live sheet (wide screens) ---------- */
+      const sheetWrap = document.getElementById('sheet-wrap');
+      let liveSheet = null, liveCols = null, liveNameInput = null;
+
+      function fitSheetScale() {
+        if (!liveSheet) return;
+        const par = sheetWrap.parentElement, ps = getComputedStyle(par);
+        const avail = par.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
+        const sc = Math.min(1, avail / SHEET_W);
+        liveSheet.style.transform = `scale(${sc})`;
+        sheetWrap.style.width = (SHEET_W * sc) + 'px';
+        sheetWrap.style.height = (SHEET_H * sc) + 'px';
+      }
+      function renderLiveSheet() {
+        const L = getLayout();
+        if (liveSheet && liveSheet._layout !== L) { liveSheet.remove(); liveSheet = null; }
+        if (!liveSheet) {
+          liveSheet = makeSheet(L.k, L.rowH);
+          liveSheet.classList.add('live');
+          liveSheet._layout = L;
+          liveSheet.appendChild(makeHeader(true));
+          sheetWrap.appendChild(liveSheet);
+        }
+        const liveHead = liveSheet.querySelector('.sheet-header');
+        if (liveHead) liveHead.style.height = (SHEET_H - 60 - COL_H) + 'px';
+        if (liveCols && liveCols.parentNode) liveCols.parentNode.removeChild(liveCols);
+        liveCols = makeCols(L);
+        liveSheet.appendChild(liveCols);
+        fitNames(liveSheet);
+        fitSheetScale();
+      }
+
+      /* ---------- Name + hash ---------- */
+      const nameInput = document.getElementById('kinklist-name');
+      nameInput.value = nameValue;
+      nameInput.addEventListener('input', function() {
+        nameValue = nameInput.value;
+        if (liveNameInput) liveNameInput.value = nameValue;
+        updateHash();
+      });
+
+      document.getElementById('export-png-btn').addEventListener('click', function() {
+        exportAsPng();
+      });
+      document.getElementById('export-png-btn-wide').addEventListener('click', function() {
+        exportAsPng();
+      });
+
+      /* ---------- About you: badges and SexValues on the page ---------- */
+      const SV_SCALE = [['Strongly agree', '#ee4e93'], ['Agree', '#ff9fcc'], ['Neutral', '#a59aa9'], ['Disagree', '#f3c97a'], ['Strongly disagree', '#c94a4a']];
+      const kcEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      function renderProfile() {
+        const host = document.getElementById('kc-profile');
+        if (!host) return;
+        host.innerHTML = '<div class="kc-panel"><div class="kc-panel-head">✦ Badges<span class="kc-sub">How you play, how to approach you, when you are on and for how long. They go on your card.</span><span class="kc-count" id="kc-kbcount"></span></div><div class="kc-badges">'
+          + KB_GROUPS.map(([group, list]) => '<div class="kc-bgroup"><span class="kc-glabel">' + kcEsc(group) + '</span><span class="kc-pills">'
+            + list.map(([code, label]) => '<button type="button" class="kc-pill" data-kb="' + code + '"' + kbTip(code) + '>' + kcEsc(label) + '</button>').join('') + '</span></div>').join('')
+          + '</div></div>'
+          + '<div class="kc-panel"><div class="kc-panel-head">◐ SexValues<span class="kc-sub">' + SV_QUESTIONS.length + ' statements. Your five results go on your card.</span><span class="kc-count" id="kc-svcount"></span></div>'
+          + '<div class="kc-svbars" id="kc-svbars"></div>'
+          + '<div class="kc-scale">' + SV_SCALE.map(([label, color]) => '<span><i style="background:' + color + '"></i>' + label + '</span>').join('') + '</div>'
+          + '<div class="kc-statements">' + SV_QUESTIONS.map((q, i) => '<div class="kc-st"><span class="kc-st-text">' + kcEsc(q[0]) + '</span><span class="kc-dots">'
+            + SV_SCALE.map(([label, color], k) => '<button type="button" class="kc-dot" data-sv="' + i + '" data-k="' + k + '" title="' + label + '" aria-label="' + label + '" style="--c:' + color + '"></button>').join('') + '</span></div>').join('')
+          + '</div><div class="kc-credit">Statements and scoring from <a href="https://sexvalues.github.io" target="_blank" rel="noopener">SexValues</a> (MIT).</div></div>';
+        host.addEventListener('click', (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          if (b.hasAttribute('data-kb')) {
+            const code = +b.getAttribute('data-kb');
+            if (kbChosen.has(code)) kbChosen.delete(code); else kbChosen.add(code);
+            updateHash();
+            paintKbLines();
+          } else if (b.hasAttribute('data-sv')) {
+            const i = +b.getAttribute('data-sv'), v = SV_CHOICES[+b.getAttribute('data-k')][1];
+            svAnswers[i] = svAnswers[i] === v ? null : v; // tap again to clear
+            updateHash();
+            paintSvLines();
+          } else return;
+          syncProfile();
+        });
+        syncProfile();
+        paintSvLines();
+        paintKbLines();
+      }
+      function syncProfile() {
+        document.querySelectorAll('.kc-pill').forEach((b) => b.classList.toggle('on', kbChosen.has(+b.getAttribute('data-kb'))));
+        document.querySelectorAll('.kc-dot').forEach((b) => b.classList.toggle('on', svAnswers[+b.getAttribute('data-sv')] === SV_CHOICES[+b.getAttribute('data-k')][1]));
+        const kbc = document.getElementById('kc-kbcount');
+        if (kbc) kbc.textContent = kbChosen.size ? kbChosen.size + ' picked' : '';
+        const done = svAnswers.filter((a) => a !== null).length;
+        const svc = document.getElementById('kc-svcount');
+        if (svc) svc.textContent = done + ' / ' + SV_QUESTIONS.length + ' answered';
+        const bars = document.getElementById('kc-svbars');
+        if (bars) {
+          const sc = svScores();
+          bars.innerHTML = SV_AXES.map((ax) => svBar(ax, sc[ax.key])).join('');
+        }
+      }
+
+      /* ---------- Badges ---------- */
+      // Every badge, in the order of their groups: the row wraps, and each
+      // further row takes its 34px from the kink columns (see getLayout).
+      const kbLabels = () => KB_GROUPS.flatMap(([, list]) => list.filter(([code]) => kbChosen.has(code)).map(([, label]) => label));
+      function kbFill(el, labels) {
+        labels.forEach((label) => {
+          const p = document.createElement('span');
+          p.className = 'kb-pill';
+          p.textContent = label;
+          el.appendChild(p);
+        });
+      }
+      function paintKbLine(el) {
+        el.innerHTML = '';
+        const chosen = kbLabels();
+        if (!chosen.length) { if (el.closest('.sheet.live')) el.innerHTML = '<span class="kc-hint">Badges: pick yours above</span>'; return; }
+        kbFill(el, chosen);
+      }
+      // How many rows the picture's badge line needs, measured at the picture's own width.
+      function kbRowsNeeded() {
+        const labels = kbLabels();
+        if (!labels.length) return 1;
+        const host = document.createElement('div');
+        host.className = 'sheet';
+        host.style.cssText = 'position:absolute;left:-10000px;top:0;visibility:hidden;height:auto;';
+        const line = document.createElement('div');
+        line.className = 'kb-line';
+        host.appendChild(line);
+        kbFill(line, labels);
+        document.body.appendChild(host);
+        const rows = new Set([...line.children].map((p) => Math.round(p.offsetTop))).size;
+        host.remove();
+        return Math.max(1, rows);
+      }
+      function paintKbLines() { document.querySelectorAll('.kb-line').forEach(paintKbLine); }
+      function openBadges() {
+        const m = document.createElement('div');
+        m.className = 'sv-modal';
+        m.innerHTML = '<div class="sv-card" role="dialog" aria-label="Badges"></div>';
+        const card = m.firstChild;
+        const close = () => { document.removeEventListener('keydown', onKey); m.remove(); };
+        function draw() {
+          card.innerHTML = '<div class="sv-top"><b>Badges</b><span class="sv-prog">' + kbChosen.size + ' chosen</span><button class="sv-x" title="Close (Esc)">✕</button></div>'
+            + '<div class="kb-groups">' + KB_GROUPS.map(([group, list]) => '<div class="kb-group"><h4>' + group + '</h4><div>'
+              + list.map(([code, label]) => '<button data-kb="' + code + '"' + kbTip(code) + (kbChosen.has(code) ? ' class="on"' : '') + '>' + label + '</button>').join('') + '</div></div>').join('') + '</div>'
+            + '<div class="sv-nav"><button data-kbact="clear">Clear all</button><button class="sv-go" data-kbact="close">Done</button></div>';
+          card.querySelector('.sv-x').onclick = close;
+        }
+        card.addEventListener('click', (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          if (b.hasAttribute('data-kb')) {
+            const code = +b.getAttribute('data-kb');
+            if (kbChosen.has(code)) kbChosen.delete(code); else kbChosen.add(code);
+          } else if (b.getAttribute('data-kbact') === 'clear') kbChosen.clear();
+          else if (b.getAttribute('data-kbact') === 'close') return close();
+          else return;
+          updateHash();
+          paintKbLines();
+          draw();
+        });
+        m.addEventListener('click', (e) => { if (e.target === m) close(); });
+        function onKey(e) { if (e.key === 'Escape') close(); }
+        document.addEventListener('keydown', onKey);
+        document.body.appendChild(m);
+        draw();
+      }
+      document.querySelectorAll('.kb-open').forEach((b) => b.addEventListener('click', openBadges));
+
+      /* ---------- Keeping the card: a file, or your Discord account ---------- */
+      // The card is its share link; the file and the account keep that link.
+      const KC_API = '/api/kinkcards';
+      const kcHere = false; // The Blacked Covenant's copy: a static page, no server behind it
+      let kcMe = null;
+      function kcToast(text) {
+        let t = document.getElementById('kc-toast');
+        if (!t) { t = document.createElement('div'); t.id = 'kc-toast'; t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:var(--block);border:1.5px solid var(--accent);color:var(--text);padding:10px 16px;border-radius:10px;box-shadow:var(--shadow)'; document.body.appendChild(t); }
+        t.textContent = text; t.style.display = 'block';
+        clearTimeout(t._h); t._h = setTimeout(() => { t.style.display = 'none'; }, 3200);
+      }
+      function kcApplyLink(hash) {
+        const h = String(hash || '').replace(/^#/, '');
+        if (!h) return kcToast('That card is empty.');
+        if (location.hash.replace(/^#/, '') === h) { parseHash(); }
+        location.hash = '#' + h;
+        kcOwned = true;
+        kcCardId = null;
+        kcResetHistory();
+        kcAutosave();
+        kcPaintAccount();
+        kcToast(kcMe ? 'Card loaded - kept as a new card.' : 'Card loaded.');
+      }
+      function kcPaintKeep() {
+        document.querySelectorAll('select.kc-keep').forEach((sel) => {
+          sel.querySelectorAll('[data-discord]').forEach((o) => { o.hidden = !kcMe; o.disabled = !kcMe; });
+          sel.querySelectorAll('[data-discord-out]').forEach((o) => { o.hidden = !kcHere || !!kcMe; o.disabled = !kcHere || !!kcMe; });
+          const out = sel.querySelector('[value="discord-signout"]');
+          if (out) out.textContent = kcMe ? 'Sign out of Discord (' + kcMe.name + ')' : 'Sign out of Discord';
+        });
+      }
+      async function kcLoadMe() {
+        if (!kcHere) return kcPaintKeep();
+        try { const r = await fetch(KC_API + '/me', { credentials: 'same-origin' }); const j = await r.json(); kcMe = j.signedIn ? j : null; } catch (e) { kcMe = null; }
+        kcPaintKeep();
+      }
+      async function kcKeep(action) {
+        if (action === 'download') {
+          updateHash();
+          const file = { app: 'sbs-kink-cards', version: 1, savedAt: new Date().toISOString(), name: nameValue || '', link: location.hash.replace(/^#/, '') };
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }));
+          a.download = 'kink-card' + (nameValue && nameValue.trim() ? '-' + nameValue.trim().replace(/[^\w-]+/g, '_') : '') + '.json';
+          document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+          return kcToast('Card file saved.');
+        }
+        if (action === 'load') {
+          const inp = document.createElement('input');
+          inp.type = 'file'; inp.accept = '.json,application/json';
+          inp.onchange = async () => {
+            try {
+              const f = JSON.parse(await inp.files[0].text());
+              if (!f || f.app !== 'sbs-kink-cards' || typeof f.link !== 'string') throw new Error('not a card file');
+              kcApplyLink(f.link);
+            } catch (e) { kcToast('That is not a Kink Card file.'); }
+          };
+          return inp.click();
+        }
+        if (action === 'discord-signin') { kcSignIn(); return; }
+        try {
+          if (action === 'discord-save') {
+            updateHash();
+            const r = await fetch(KC_API + '/card', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ link: location.hash.replace(/^#/, '') }) });
+            if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+            return kcToast('Saved to your Discord account.');
+          }
+          if (action === 'discord-load') {
+            const r = await fetch(KC_API + '/card', { credentials: 'same-origin' });
+            if (r.status === 404) return kcToast('Nothing saved to your Discord account yet.');
+            if (!r.ok) throw new Error(r.status);
+            return kcApplyLink((await r.json()).link);
+          }
+          if (action === 'discord-signout') {
+            await fetch(KC_API + '/auth/logout', { method: 'POST', credentials: 'same-origin' });
+            kcMe = null; kcPaintKeep();
+            return kcToast('Signed out.');
+          }
+        } catch (e) { kcToast('Not done: ' + (e.message || e)); }
+      }
+      document.querySelectorAll('select.kc-keep').forEach((sel) => sel.addEventListener('change', () => { const v = sel.value; sel.value = ''; if (v) kcKeep(v); }));
+      kcInit();
+
+      const KC_PUBLIC = 'https://deaeath.github.io/spades/kinklist/';
+      // Your cards: as many as you like, one per vibe. kcCardId is the one on the page (null: not kept yet).
+      let kcOwned = !location.hash.replace(/^#/, ''); // a fresh card is yours; a shared link is someone's until you clone it
+      let kcCards = [];
+      let kcCardId = null;
+      let kcStatus = '';
+      let kcSaveTimer = null;
+      let kcSaving = Promise.resolve();
+      const kcLink = () => location.hash.replace(/^#/, '');
+      const kcLatest = () => kcCards.reduce((a, c) => (!a || String(c.savedAt) > String(a.savedAt) ? c : a), null);
+      function kcResetHistory() { if (typeof kcHistoryReset === 'function') kcHistoryReset(); }
+      function kcSetStatus(t) { kcStatus = t; document.querySelectorAll('.kc-status').forEach((el) => { el.textContent = t; }); }
+
+      /* the vibe */
+      function kcSetVibe(v, from) {
+        vibeValue = v;
+        document.querySelectorAll('.kc-vibe-in').forEach((i) => { if (i !== from) i.value = v; });
+        updateHash();
+      }
+      function kcSyncVibe(force) {
+        document.querySelectorAll('.kc-vibe-in').forEach((i) => { if (force || i.value.trim() !== vibeValue) i.value = vibeValue; });
+      }
+      document.getElementById('kinklist-vibe').addEventListener('input', (e) => kcSetVibe(e.target.value, e.target));
+      function kcFocusVibe() {
+        const i = [...document.querySelectorAll('.kc-vibe-in')].find((x) => x.offsetParent);
+        if (i) { i.focus(); i.select(); }
+      }
+      function kcVibeOf(link) {
+        const v = String(link || '').split('|').find((x) => x.startsWith('v:'));
+        try { return v ? decodeURIComponent(v.slice(2)) : ''; } catch (e) { return ''; }
+      }
+      function kcCardNames() {
+        const seen = {};
+        return kcCards.map((c, i) => {
+          const n = kcVibeOf(c.link) || 'Card ' + (i + 1);
+          seen[n] = (seen[n] || 0) + 1;
+          return seen[n] > 1 ? n + ' (' + seen[n] + ')' : n;
+        });
+      }
+
+      /* saving: one at a time, in order */
+      async function kcSaveNow() {
+        const opts = { credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ link: kcLink() }) };
+        if (kcCardId) {
+          const r = await fetch(KC_API + '/cards/' + kcCardId, { method: 'PUT', ...opts });
+          if (r.status === 404) { kcCardId = null; return kcSaveNow(); } // deleted somewhere else: kept as a new one
+          if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+          const c = await r.json();
+          kcCards = kcCards.map((x) => (x.id === c.id ? c : x));
+        } else {
+          const r = await fetch(KC_API + '/cards', { method: 'POST', ...opts });
+          if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+          const c = await r.json();
+          kcCards.push(c);
+          kcCardId = c.id;
+        }
+      }
+      function kcSaveQueued() {
+        kcSaving = kcSaving.then(kcSaveNow).then(() => { kcSetStatus('Saved ✓'); kcPaintAccount(); }, (e) => kcSetStatus('Not saved: ' + (e.message || 'try again')));
+        return kcSaving;
+      }
+      function kcAutosave() {
+        if (!kcMe || !kcOwned) return;
+        clearTimeout(kcSaveTimer);
+        kcSetStatus('Saving…');
+        kcSaveTimer = setTimeout(() => { kcSaveTimer = null; kcSaveQueued(); }, 1200);
+      }
+      // A change still waiting goes first: before switching cards, deleting, duplicating.
+      async function kcFlush() {
+        if (kcSaveTimer) { clearTimeout(kcSaveTimer); kcSaveTimer = null; if (kcMe && kcOwned) kcSaveQueued(); }
+        await kcSaving;
+      }
+
+      /* the card on the page */
+      function kcBlank() {
+        answers = {};
+        kbChosen = new Set();
+        svAnswers = SV_QUESTIONS.map(() => null);
+        vibeValue = '';
+        kcSyncVibe(true);
+      }
+      function kcRepaintAll() { syncProfile(); paintSvLines(); paintKbLines(); }
+      function kcShowLink(link) {
+        if (link) {
+          if (kcLink() === link) { parseHash(); renderAll(); } else location.hash = '#' + link;
+          return;
+        }
+        kcBlank();
+        if (kcLink()) location.hash = '#'; else renderAll();
+        kcRepaintAll();
+      }
+      async function kcOpen(id) {
+        await kcFlush();
+        const c = kcCards.find((x) => x.id === id);
+        if (!c) return;
+        kcCardId = c.id;
+        kcOwned = true;
+        kcResetHistory();
+        kcShowLink(c.link);
+        kcSetStatus('Saved ✓');
+        kcPaintAccount();
+      }
+      async function kcNew() {
+        await kcFlush();
+        kcCardId = null;
+        kcOwned = true;
+        kcResetHistory();
+        kcBlank();
+        updateHash(); // your name and your look stay; saving makes it a new card
+        kcRepaintAll();
+        kcPaintAccount();
+        kcToast('A new card - give it a vibe.');
+        kcFocusVibe();
+      }
+      async function kcDuplicate() {
+        await kcFlush();
+        kcCardId = null;
+        kcOwned = true;
+        kcResetHistory();
+        kcSetStatus('Saving…');
+        await kcSaveQueued();
+        kcToast('Copy made - now give it its own vibe.');
+        kcFocusVibe();
+      }
+      async function kcDelete() {
+        if (!kcCardId) return;
+        const name = kcCardNames()[kcCards.findIndex((c) => c.id === kcCardId)] || 'this card';
+        if (!window.confirm('Delete "' + name + '"? This cannot be undone.')) return;
+        clearTimeout(kcSaveTimer);
+        kcSaveTimer = null;
+        await kcSaving;
+        const r = await fetch(KC_API + '/cards/' + kcCardId, { method: 'DELETE', credentials: 'same-origin' }).catch(() => null);
+        if (!r || !r.ok) return kcToast('Not deleted - try again.');
+        kcCards = kcCards.filter((c) => c.id !== kcCardId);
+        kcCardId = null;
+        kcResetHistory();
+        const next = kcLatest();
+        if (next) { kcCardId = next.id; kcShowLink(next.link); } else kcShowLink('');
+        kcStatus = '';
+        kcPaintAccount();
+        kcToast('Deleted "' + name + '".');
+      }
+      function kcClone() {
+        kcOwned = true;
+        kcCardId = null;
+        kcResetHistory();
+        kcAutosave();
+        kcPaintAccount();
+        kcToast(kcMe ? 'Cloned to your cards - it is yours to change now.' : 'It is yours to change now.');
+      }
+      async function kcCopyLink() {
+        const url = KC_PUBLIC + location.hash;
+        try { await navigator.clipboard.writeText(url); kcToast('Link copied - share it, or use it with /kinkcard.'); }
+        catch (e) { window.prompt('Copy the link to this card:', url); }
+      }
+
+      function kcSignIn() {
+        // the card you are making is still yours when you come back signed in
+        const carry = () => { try { if (kcOwned && kcLink()) sessionStorage.setItem('kcCarry', kcLink()); } catch (x) { /* private window */ } };
+        if (window.top !== window.self) {
+          window.open(KC_API + '/auth/login', '_blank');
+          carry(); // (after the new tab opened: this window is the one that keeps it)
+          kcToast('Sign in in the new tab, then come back here.');
+          window.addEventListener('focus', async function back() {
+            try {
+              const j = await (await fetch(KC_API + '/me', { credentials: 'same-origin' })).json();
+              if (j.signedIn) { window.removeEventListener('focus', back); location.reload(); }
+            } catch (x) { /* try again next time */ }
+          });
+          return;
+        }
+        carry();
+        try { if (location.hash.length > 1) sessionStorage.setItem('kcBack', location.hash); } catch (x) { /* private window */ }
+        location.href = KC_API + '/auth/login';
+      }
+
+      /* the strip beside Export */
+      function kcPaintAccount() {
+        const files = '<span class="kc-status-files"><button type="button" class="kc-link" data-kc="download">download</button> · <button type="button" class="kc-link" data-kc="load">load a card file</button></span>';
+        const copy = '<button type="button" class="kc-btn" data-kc="copy" style="--c:#ffc04d" title="Copy the link to this card">🔗 Copy link</button>';
+        let html;
+        if (!kcHere) {
+          html = copy + '<span class="kc-status">your link is your card: keep it, or save a card file</span>' + files;
+        } else if (!kcMe) {
+          html = '<a class="kc-discord" data-kc="signin" href="' + KC_API + '/auth/login">Sign in with Discord</a><span class="kc-status">to keep your cards - one for every vibe</span>' + copy + files;
+        } else {
+          const names = kcCardNames();
+          const onMine = kcOwned && !!kcCardId;
+          const pick = '<select class="kc-cards-pick" title="Your cards - one for every vibe" aria-label="Your cards">'
+            + (onMine ? '' : '<option value="" selected>' + (kcOwned ? 'New card' : 'Their card') + '</option>')
+            + kcCards.map((c, i) => '<option value="' + c.id + '"' + (onMine && c.id === kcCardId ? ' selected' : '') + '>' + kcEsc(names[i]) + '</option>').join('') + '</select>';
+          html = '<span class="kc-me">' + (kcMe.avatar ? '<img src="' + kcEsc(kcMe.avatar) + '" alt="">' : '') + kcEsc(kcMe.name) + '</span>'
+            + (kcCards.length ? pick : '')
+            + (kcOwned
+              ? '<button type="button" class="kc-btn" data-kc="new" style="--c:#4fc47a" title="Start a blank card (your name and look stay)">＋ New</button>'
+                + '<button type="button" class="kc-btn" data-kc="dup" style="--c:#7b8cff" title="Copy this card, to change for another vibe">⧉ Duplicate</button>'
+                + (kcCardId ? '<button type="button" class="kc-btn" data-kc="del" style="--c:#e0344f" title="Delete this card">🗑 Delete</button>' : '')
+                + '<span class="kc-status">' + kcEsc(kcStatus || 'Saves as you go') + '</span>'
+              : '<button type="button" class="kc-btn kc-own" data-kc="own" style="--c:var(--accent)" title="Keep a copy of this card as one of yours">⧉ Clone to my cards</button>')
+            + copy + '<button type="button" class="kc-link" data-kc="signout">sign out</button>' + files;
+        }
+        document.querySelectorAll('.kc-account').forEach((el) => { el.innerHTML = html; });
+        kcAiNote();
+      }
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('.kc-account [data-kc]');
+        if (!b) return;
+        const act = b.getAttribute('data-kc');
+        if (act === 'signin') {
+          e.preventDefault();
+          kcSignIn();
+          return;
+        }
+        if (act === 'own') return kcClone();
+        if (act === 'new') return kcNew();
+        if (act === 'dup') return kcDuplicate();
+        if (act === 'del') return kcDelete();
+        if (act === 'copy') return kcCopyLink();
+        if (act === 'signout') { kcKeep('discord-signout').then(() => { kcCards = []; kcCardId = null; kcStatus = ''; kcPaintAccount(); }); return; }
+        kcKeep(act);
+      });
+      document.addEventListener('change', (e) => {
+        const sel = e.target.closest('.kc-account .kc-cards-pick');
+        if (sel && sel.value) kcOpen(sel.value);
+      });
+      async function kcInit() {
+        await kcLoadMe();
+        let carried = '';
+        try { carried = sessionStorage.getItem('kcCarry') || ''; sessionStorage.removeItem('kcCarry'); } catch (e) { /* private window */ }
+        if (kcMe) {
+          try { const r = await fetch(KC_API + '/cards', { credentials: 'same-origin' }); if (r.ok) kcCards = (await r.json()).cards || []; } catch (e) { /* none yet */ }
+          const here = kcLink();
+          if (!here) {
+            // nothing on the page: your latest card comes back
+            const last = kcLatest();
+            if (last) { kcCardId = last.id; kcShowLink(last.link); kcSetStatus('Your latest card'); }
+            kcOwned = true;
+          } else {
+            const same = kcCards.find((c) => c.link === here);
+            if (same) { kcCardId = same.id; kcOwned = true; } // one of yours, opened by its link
+            else if (carried === here) { kcOwned = true; kcAutosave(); } // the card you were making before you signed in
+          }
+        }
+        kcPaintAccount();
+      }
+      renderProfile();
+
+      /* ---------- Your look ---------- */
+      const KC_ORIGIN = location.origin;
+      const KC_LOOK_DEFAULT = { accent: '#e6b53a', bg: '#0d0a0e', block: '#1c0f26', text: '#ffffff', love: '#fa5ca4', like: '#42d98b', curious: '#ffd84a', soft: '#ff8c32', hard: '#e5303a', shape: 'circle', font: 'default', bgStyle: 'plain', frame: 'thin', alpha: 100, img: '', dim: 45 };
+      const KC_LOOK_CODES = { accent: 'a', bg: 'g', block: 'k', text: 'x', love: '1', like: '2', curious: '3', soft: '4', hard: '5', shape: 's', font: 'f', bgStyle: 'b', frame: 'r', alpha: 'o', img: 'i', dim: 'd' };
+      const KC_COLOURS = [['accent', 'Accent'], ['bg', 'Background'], ['block', 'Boxes'], ['text', 'Text'], ['love', 'Love'], ['like', 'Like'], ['curious', 'Curious'], ['soft', 'Soft limit'], ['hard', 'Hard limit']];
+      const KC_SHAPES = [['circle', '● Circle'], ['rounded', '▢ Rounded'], ['square', '■ Square'], ['diamond', '◆ Diamond'], ['heart', '♥ Heart'], ['spade', '♠ Spade'], ['star', '★ Star']];
+      const KC_FONTS = {
+        default: ['Default', '', ''],
+        rounded: ['Rounded', "'Nunito', 'Segoe UI', sans-serif", 'Nunito:wght@400;600;700'],
+        elegant: ['Elegant', "'Playfair Display', Georgia, serif", 'Playfair+Display:wght@400;600;700'],
+        regal: ['Regal', "'Cinzel', Georgia, serif", 'Cinzel:wght@400;600;700'],
+        cute: ['Cute', "'Comfortaa', 'Segoe UI', sans-serif", 'Comfortaa:wght@400;600;700'],
+        typewriter: ['Typewriter', "'Courier Prime', 'Courier New', monospace", 'Courier+Prime:wght@400;700'],
+      };
+      const KC_BG = [['plain', 'Plain'], ['glow', 'Glow'], ['gradient', 'Gradient']];
+      const KC_FRAMES = [['thin', 'Thin'], ['bold', 'Bold'], ['glow', 'Glow'], ['none', 'None']];
+      const KC_THEMES = [["sbs","Covenant",{}],["bunny","Bunny pink",{"accent":"#ee4e93","bg":"#0d0a0e","block":"#1b0b1c","text":"#ffffff"}],["midnight","Midnight",{"accent":"#7b8cff","bg":"#070a14","block":"#111830","text":"#eef1ff","bgStyle":"glow"}],["bloodmoon","Blood moon",{"accent":"#e0344f","bg":"#0b0405","block":"#1f0a0e","text":"#fff1f1","shape":"spade","font":"regal","bgStyle":"glow"}],["neon","Neon club",{"accent":"#00e5ff","bg":"#05030a","block":"#140b22","text":"#f4f0ff","love":"#ff2bd6","like":"#39ff88","curious":"#fff35c","soft":"#ff9f1c","hard":"#ff2a2a","bgStyle":"gradient","frame":"glow"}],["pastel","Pastel",{"accent":"#e0609f","bg":"#fff3f8","block":"#ffffff","text":"#3b2733","love":"#e0459a","like":"#3fae6a","curious":"#e3b21c","soft":"#e8782a","hard":"#c0392b","shape":"heart","font":"cute"}],["luxe","Black & gold",{"accent":"#d4af37","bg":"#0b0906","block":"#17130b","text":"#fff8e6","font":"elegant","frame":"bold"}],["forest","Forest",{"accent":"#5fbf77","bg":"#060b07","block":"#0f1a12","text":"#effaf0","shape":"rounded","font":"rounded"}],["noir","Noir",{"accent":"#e8e8e8","bg":"#050505","block":"#151515","text":"#ffffff","shape":"square","font":"typewriter"}]];
+      let kcLook = { ...KC_LOOK_DEFAULT };
+      let kcLocalImg = ''; // a picture chosen while signed out: on the card for this visit only
+      const kcFontReady = new Set(['default']);
+
+      const kcHexRgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+      const kcRgbHex = (c) => '#' + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+      const kcMix = (a, b, t) => { const x = kcHexRgb(a), y = kcHexRgb(b); return kcRgbHex(x.map((v, i) => v + (y[i] - v) * t)); };
+      const kcLum = (h) => { const [r, g, b] = kcHexRgb(h).map((v) => v / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const kcIsDefaultLook = () => Object.keys(KC_LOOK_DEFAULT).every((k) => kcLook[k] === KC_LOOK_DEFAULT[k]);
+      // The layout depends on the font (once it has loaded) - see getLayout.
+      function kcLookKey() { return kcLook.font === 'default' ? '' : kcLook.font + (kcFontReady.has(kcLook.font) ? '' : '~loading'); }
+
+      function kcLookEncode() {
+        const parts = Object.entries(KC_LOOK_CODES)
+          .filter(([k]) => kcLook[k] !== KC_LOOK_DEFAULT[k] && !(k === 'img' && kcLook.img === 'local') && !(k === 'dim' && !kcLook.img))
+          .map(([k, c]) => c + '-' + String(kcLook[k]).replace('#', ''));
+        return parts.length ? 't:' + parts.join('~') : '';
+      }
+      function kcLookDecode(seg) {
+        const local = kcLook.img === 'local' ? 'local' : '';
+        const next = { ...KC_LOOK_DEFAULT, img: local };
+        const byCode = Object.fromEntries(Object.entries(KC_LOOK_CODES).map(([k, c]) => [c, k]));
+        String(seg || '').replace(/^t:/, '').split('~').forEach((p) => {
+          const i = p.indexOf('-');
+          const k = byCode[p.slice(0, i)], v = p.slice(i + 1);
+          if (!k || i < 1) return;
+          if (/^#/.test(KC_LOOK_DEFAULT[k]) && /^[0-9a-f]{6}$/i.test(v)) next[k] = '#' + v.toLowerCase();
+          else if (k === 'shape' && KC_SHAPES.some(([x]) => x === v)) next[k] = v;
+          else if (k === 'font' && KC_FONTS[v]) next[k] = v;
+          else if (k === 'bgStyle' && KC_BG.some(([x]) => x === v)) next[k] = v;
+          else if (k === 'frame' && KC_FRAMES.some(([x]) => x === v)) next[k] = v;
+          else if (k === 'alpha' && /^\d+$/.test(v)) next[k] = Math.max(30, Math.min(100, +v));
+          else if (k === 'dim' && /^\d+$/.test(v)) next[k] = Math.max(0, Math.min(90, +v));
+          else if (k === 'img' && /^[a-f0-9]{24}$/.test(v)) next[k] = v;
+        });
+        kcLook = next;
+        kcApplyLook();
+        kcSyncLookPanel();
+      }
+
+      function kcImgUrl() {
+        if (!kcLook.img) return '';
+        if (kcLook.img === 'local') return kcLocalImg;
+        return KC_ORIGIN + KC_API + '/img/' + kcLook.img;
+      }
+      function kcBgImage(light) {
+        const L = kcLook, url = kcImgUrl();
+        if (url) {
+          const d = (L.dim / 100).toFixed(2), shade = light ? '255, 255, 255' : '0, 0, 0';
+          return 'linear-gradient(rgba(' + shade + ', ' + d + '), rgba(' + shade + ', ' + d + ')), url("' + url + '")';
+        }
+        if (L.bgStyle === 'glow') return 'radial-gradient(ellipse at 0% 0%, ' + L.accent + '55 0%, transparent 55%), radial-gradient(ellipse at 100% 100%, ' + L.accent + '40 0%, transparent 55%)';
+        if (L.bgStyle === 'gradient') return 'linear-gradient(160deg, ' + kcMix(L.bg, L.accent, 0.35) + ' 0%, ' + L.bg + ' 60%)';
+        return 'none';
+      }
+      const KC_LOOK_VARS = ['--accent', '--accent-soft', '--accent-faint', '--accent-hover', '--block', '--text', '--muted', '--muted-dim', '--bg', '--ring', '--circle-selected-glow',
+        '--level-love', '--level-like', '--level-curious', '--level-soft', '--level-hard', '--sheet-bg', '--sheet-bg-image', '--sheet-border', '--sheet-frame', '--kc-font'];
+      function kcApplyLook() {
+        const L = kcLook, html = document.documentElement, root = html.style;
+        [...html.classList].filter((c) => /^kc-(shape-|glyph|font|light|custom)/.test(c)).forEach((c) => html.classList.remove(c));
+        if (kcIsDefaultLook()) { KC_LOOK_VARS.forEach((v) => root.removeProperty(v)); return; } // the Covenant look, exactly as it was
+        const light = kcLum(L.bg) > 0.5;
+        html.classList.add('kc-custom');
+        if (light) html.classList.add('kc-light');
+        const [r, g, b] = kcHexRgb(L.block);
+        const ring = light ? L.text : '#ffffff';
+        const set = (k, v) => root.setProperty(k, v);
+        set('--accent', L.accent);
+        set('--accent-soft', L.accent + '55');
+        set('--accent-faint', L.accent + '1f');
+        set('--accent-hover', kcMix(L.accent, light ? '#000000' : '#ffffff', 0.2));
+        set('--block', L.alpha >= 100 ? L.block : 'rgba(' + r + ', ' + g + ', ' + b + ', ' + (L.alpha / 100) + ')');
+        set('--text', L.text);
+        set('--muted', kcMix(L.text, L.bg, 0.3));
+        set('--muted-dim', kcMix(L.text, L.bg, 0.45));
+        set('--bg', L.bg === KC_LOOK_DEFAULT.bg ? '#000000' : kcMix(L.bg, light ? '#ffffff' : '#000000', 0.4));
+        set('--ring', ring);
+        set('--circle-selected-glow', '0 0 0 2px ' + ring + ', 0 0 8px 2px ' + L.accent + '70');
+        ['love', 'like', 'curious', 'soft', 'hard'].forEach((k) => set('--level-' + k, L[k]));
+        set('--sheet-bg', L.bg);
+        set('--sheet-bg-image', kcBgImage(light));
+        set('--sheet-border', L.frame === 'none' ? 'transparent' : L.frame === 'thin' ? L.accent + '55' : L.accent);
+        set('--sheet-frame', L.frame === 'bold' ? 'inset 0 0 0 4px ' + L.accent : L.frame === 'glow' ? 'inset 0 0 0 1px ' + L.accent + ', inset 0 0 60px ' + L.accent + '55' : 'none');
+        if (L.shape !== 'circle') html.classList.add('kc-shape-' + L.shape);
+        if (['heart', 'spade', 'star'].includes(L.shape)) html.classList.add('kc-glyph');
+        if (L.font !== 'default') {
+          html.classList.add('kc-font');
+          set('--kc-font', KC_FONTS[L.font][1]);
+          kcEnsureFont(L.font);
+        } else root.removeProperty('--kc-font');
+      }
+      // The export's background as one picture: the colour, your picture (cover)
+      // under its darkening, the glow or gradient, and the frame - what the CSS
+      // layers show on the page. null: nothing to paint (the plain SBS card).
+      async function kcExportBackground() {
+        const L = kcLook, url = kcImgUrl();
+        if (!url && L.bgStyle === 'plain' && (L.frame === 'thin' || L.frame === 'none')) return null;
+        const W = SHEET_W - 4, H = SHEET_H - 4; // the padding box, inside the 2px border
+        const cv = document.createElement('canvas');
+        cv.width = W;
+        cv.height = H;
+        const g = cv.getContext('2d');
+        const light = kcLum(L.bg) > 0.5;
+        g.fillStyle = L.bg;
+        g.fillRect(0, 0, W, H);
+        if (url) {
+          const im = await new Promise((ok) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = url; });
+          if (im) {
+            const sc = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+            const w = im.naturalWidth * sc, h = im.naturalHeight * sc;
+            g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+          }
+          g.fillStyle = (light ? 'rgba(255, 255, 255, ' : 'rgba(0, 0, 0, ') + (L.dim / 100) + ')';
+          g.fillRect(0, 0, W, H);
+        } else if (L.bgStyle === 'glow') {
+          // radial-gradient(ellipse at a corner, accent 0%, transparent 55%)
+          const glow = (cx, cy, alpha) => {
+            const rx = W * Math.SQRT2 * 0.55, ry = H * Math.SQRT2 * 0.55;
+            g.save();
+            g.translate(cx, cy);
+            g.scale(rx / ry, 1);
+            const gr = g.createRadialGradient(0, 0, 0, 0, 0, ry);
+            gr.addColorStop(0, L.accent + alpha);
+            gr.addColorStop(1, L.accent + '00');
+            g.fillStyle = gr;
+            g.fillRect(-cx * ry / rx, -cy, W * ry / rx, H);
+            g.restore();
+          };
+          glow(0, 0, '55');
+          glow(W, H, '40');
+        } else if (L.bgStyle === 'gradient') {
+          // linear-gradient(160deg, mix 0%, bg 60%)
+          const a = 160 * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a);
+          const len = Math.abs(W * dx) + Math.abs(H * dy);
+          const gr = g.createLinearGradient(W / 2 - dx * len / 2, H / 2 - dy * len / 2, W / 2 + dx * len / 2, H / 2 + dy * len / 2);
+          gr.addColorStop(0, kcMix(L.bg, L.accent, 0.35));
+          gr.addColorStop(0.6, L.bg);
+          g.fillStyle = gr;
+          g.fillRect(0, 0, W, H);
+        }
+        if (L.frame === 'bold') {
+          g.strokeStyle = L.accent;
+          g.lineWidth = 4;
+          g.strokeRect(2, 2, W - 4, H - 4);
+        } else if (L.frame === 'glow') {
+          [[0, 0, 60, 0, 0, 0, 60, H], [W, 0, W - 60, 0, W - 60, 0, 60, H], [0, 0, 0, 60, 0, 0, W, 60], [0, H, 0, H - 60, 0, H - 60, W, 60]].forEach(([x0, y0, x1, y1, rx, ry, rw, rh]) => {
+            const gr = g.createLinearGradient(x0, y0, x1, y1);
+            gr.addColorStop(0, L.accent + '55');
+            gr.addColorStop(1, L.accent + '00');
+            g.fillStyle = gr;
+            g.fillRect(rx, ry, rw, rh);
+          });
+          g.strokeStyle = L.accent;
+          g.lineWidth = 1;
+          g.strokeRect(0.5, 0.5, W - 1, H - 1);
+        }
+        try { return cv.toDataURL('image/jpeg', 0.92); } catch (e) { return null; } // a picture that will not share: the CSS as it is
+      }
+      async function kcExportLook(sheet) {
+        const url = await kcExportBackground();
+        if (!url) return;
+        sheet.style.backgroundImage = 'url("' + url + '")';
+        sheet.style.backgroundSize = '100% 100%';
+        sheet.style.boxShadow = 'none';
+      }
+      // A font from Google Fonts, once: the card is laid out again when it has loaded.
+      function kcEnsureFont(id) {
+        if (kcFontReady.has(id) || document.querySelector('link[data-kc-font="' + id + '"]')) return;
+        const f = KC_FONTS[id];
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'https://fonts.googleapis.com/css2?family=' + f[2] + '&display=swap';
+        link.setAttribute('data-kc-font', id);
+        const done = () => { kcFontReady.add(id); if (kcLook.font === id) { renderAll(); paintKbLines(); } };
+        link.onload = () => {
+          const fam = f[1].split(',')[0].replace(/'/g, '');
+          Promise.all([400, 600, 700].map((w) => document.fonts.load(w + ' 20px "' + fam + '"'))).then(done, done);
+        };
+        link.onerror = done;
+        document.head.appendChild(link);
+      }
+      // A change from the panel: shown at once; into the link (and saved) when settled.
+      function kcSetLook(patch, commit = true) {
+        Object.assign(kcLook, patch);
+        kcApplyLook();
+        if (commit) { updateHash(); kcSyncLookPanel(); }
+      }
+
+      /* the background picture: cut to the card's shape, kept small */
+      function kcShrink(file) {
+        return new Promise((ok, fail) => {
+          const url = URL.createObjectURL(file);
+          const im = new Image();
+          im.onload = () => {
+            const ar = SHEET_W / SHEET_H;
+            let sw = im.naturalWidth, sh = im.naturalHeight, sx = 0, sy = 0;
+            if (sw / sh > ar) { const nw = sh * ar; sx = (sw - nw) / 2; sw = nw; } else { const nh = sw / ar; sy = (sh - nh) / 2; sh = nh; }
+            const sc = Math.min(1, SHEET_W / sw);
+            const cv = document.createElement('canvas');
+            cv.width = Math.round(sw * sc);
+            cv.height = Math.round(sh * sc);
+            cv.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+            URL.revokeObjectURL(url);
+            cv.toBlob((b) => (b ? ok(b) : fail(new Error('could not read it'))), 'image/jpeg', 0.86);
+          };
+          im.onerror = () => { URL.revokeObjectURL(url); fail(new Error('this browser cannot read it')); };
+          im.src = url;
+        });
+      }
+      function kcPickImage() {
+        const inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = 'image/*';
+        inp.onchange = async () => {
+          const f = inp.files && inp.files[0];
+          if (!f) return;
+          try {
+            const blob = await kcShrink(f);
+            if (kcMe && kcHere) {
+              kcToast('Putting your picture up…');
+              const r = await fetch(KC_API + '/images', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+              const j = await r.json().catch(() => ({}));
+              if (!r.ok) throw new Error(j.error || r.status);
+              kcSetLook({ img: j.id });
+              kcToast('Your picture is on the card.');
+            } else {
+              if (kcLocalImg) URL.revokeObjectURL(kcLocalImg);
+              kcLocalImg = URL.createObjectURL(blob);
+              kcSetLook({ img: 'local' });
+              kcToast(kcHere ? 'On your card for now - sign in with Discord to keep the picture with your card.' : 'On your card for this export.');
+            }
+          } catch (e) { kcToast('That picture did not work: ' + (e.message || e)); }
+        };
+        inp.click();
+      }
+
+      /* the AI (signed in, on the public page) */
+      async function kcAskAi(task, text, extra = {}) {
+        if (!kcHere) throw new Error('open the public page to use the AI');
+        if (!kcMe) throw new Error('sign in with Discord to use the AI');
+        if (kcMe.ai === false) throw new Error('the AI is resting right now - try again later');
+        const r = await fetch(KC_API + '/ai', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ task, text, ...extra }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || 'the AI could not answer (' + r.status + ')');
+        return j;
+      }
+      async function kcAiLook(btn) {
+        const inp = document.getElementById('kc-ai-look');
+        const text = inp.value.trim();
+        if (!text) { inp.focus(); return; }
+        const was = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '✨ Designing…';
+        try {
+          const { look } = await kcAskAi('look', text);
+          const { name, ...rest } = look || {};
+          kcSetLook(rest);
+          kcToast('Your look' + (name ? ': ' + name : '') + ' - ↶ Undo takes it back.');
+        } catch (e) { kcToast('No look: ' + e.message); }
+        btn.disabled = false;
+        btn.textContent = was;
+      }
+
+      /* the panel */
+      function kcRenderLook() {
+        const host = document.getElementById('kc-profile');
+        if (!host) return;
+        const panel = document.createElement('div');
+        panel.className = 'kc-panel';
+        panel.id = 'kc-look';
+        const opts = (list, key) => list.map(([v, label]) => '<option value="' + v + '">' + label + '</option>').join('');
+        panel.innerHTML = '<div class="kc-panel-head">🎨 Look<span class="kc-sub">Colours, shapes, a font and a background for your card. They go with your link.</span>'
+          + '<button type="button" class="kc-btn kc-head-btn" data-look="reset" style="--c:#a59aa9" title="Back to the Covenant look">↺ Default look</button></div>'
+          + '<div class="kc-look-body">'
+          + '<div class="kc-look-row"><span class="kc-glabel">Templates</span><div class="kc-themes">'
+            + KC_THEMES.map(([id, name, t]) => { const L = { ...KC_LOOK_DEFAULT, ...t }; return '<button type="button" class="kc-theme" data-theme="' + id + '" style="--a:' + L.accent + ';--g:' + L.bg + ';--k:' + L.block + '"><i></i>' + kcEsc(name) + '</button>'; }).join('')
+            + '<button type="button" class="kc-theme" data-theme="surprise" style="--a:#ffc04d;--g:#7b8cff;--k:#ff4f9a"><i></i>🎲 Surprise me</button></div></div>'
+          + '<div class="kc-look-row"><span class="kc-glabel">✨ Describe a look</span><input id="kc-ai-look" class="kc-ai-in" maxlength="300" placeholder="e.g. gothic vampire, deep red and black, elegant">'
+            + '<button type="button" class="kc-btn" data-look="ai" style="--c:#c59bff">✨ Make it</button></div>'
+          + '<div class="kc-look-row"><span class="kc-glabel">Colours</span><div class="kc-colors">'
+            + KC_COLOURS.map(([k, label]) => '<label>' + label + ' <input type="color" data-lk="' + k + '"></label>').join('') + '</div></div>'
+          + '<div class="kc-look-row"><span class="kc-glabel">Style</span>'
+            + '<label>Selectors <select data-lk="shape">' + opts(KC_SHAPES) + '</select></label>'
+            + '<label>Font <select data-lk="font">' + opts(Object.entries(KC_FONTS).map(([k, f]) => [k, f[0]])) + '</select></label>'
+            + '<label>Background <select data-lk="bgStyle">' + opts(KC_BG) + '</select></label>'
+            + '<label>Frame <select data-lk="frame">' + opts(KC_FRAMES) + '</select></label>'
+            + '<label>Boxes <input type="range" min="30" max="100" data-lk="alpha" title="How solid the boxes are: lower lets your background show through"></label></div>'
+          + '<div class="kc-look-row"><span class="kc-glabel">Background picture</span>'
+            + '<button type="button" class="kc-btn" data-look="img" style="--c:#8fd3ff">🖼 Choose a picture</button>'
+            + '<button type="button" class="kc-btn" data-look="noimg" style="--c:#e0344f">✕ Remove</button>'
+            + '<label>Darken <input type="range" min="0" max="90" data-lk="dim"></label><span class="kc-note" id="kc-img-note"></span></div>'
+          + '</div>';
+        host.appendChild(panel);
+        panel.addEventListener('click', (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          const th = b.getAttribute('data-theme');
+          if (th) {
+            let t = (KC_THEMES.find(([id]) => id === th) || [])[2];
+            if (th === 'surprise') {
+              t = { ...KC_THEMES[1 + Math.floor(Math.random() * (KC_THEMES.length - 1))][2] };
+              t.shape = KC_SHAPES[Math.floor(Math.random() * KC_SHAPES.length)][0];
+            }
+            kcSetLook({ ...KC_LOOK_DEFAULT, ...t, img: kcLook.img, dim: kcLook.dim, alpha: kcLook.alpha });
+            return;
+          }
+          const act = b.getAttribute('data-look');
+          if (act === 'reset') kcSetLook({ ...KC_LOOK_DEFAULT });
+          else if (act === 'img') kcPickImage();
+          else if (act === 'noimg') kcSetLook({ img: '' });
+          else if (act === 'ai') kcAiLook(b);
+        });
+        const val = (el) => (el.type === 'range' ? +el.value : el.value);
+        panel.addEventListener('input', (e) => { const k = e.target.getAttribute('data-lk'); if (k) kcSetLook({ [k]: val(e.target) }, false); });
+        panel.addEventListener('change', (e) => { const k = e.target.getAttribute('data-lk'); if (k) kcSetLook({ [k]: val(e.target) }); });
+        document.getElementById('kc-ai-look').addEventListener('keydown', (e) => { if (e.key === 'Enter') kcAiLook(panel.querySelector('[data-look="ai"]')); });
+        kcSyncLookPanel();
+      }
+      function kcSyncLookPanel() {
+        const panel = document.getElementById('kc-look');
+        if (!panel) return;
+        panel.querySelectorAll('[data-lk]').forEach((el) => { const v = String(kcLook[el.getAttribute('data-lk')]); if (el.value !== v) el.value = v; });
+        panel.querySelectorAll('[data-theme]').forEach((b) => {
+          const t = (KC_THEMES.find(([id]) => id === b.getAttribute('data-theme')) || [])[2];
+          b.classList.toggle('on', !!t && Object.keys(KC_LOOK_DEFAULT).filter((k) => !['img', 'dim', 'alpha'].includes(k)).every((k) => kcLook[k] === ({ ...KC_LOOK_DEFAULT, ...t })[k]));
+        });
+        const note = document.getElementById('kc-img-note');
+        if (note) note.textContent = kcLook.img === 'local' ? 'This visit only - sign in with Discord to keep it with your card.' : kcLook.img ? 'Kept with your card.' : '';
+      }
+      kcRenderLook(); // the Look panel, after Badges and SexValues
+
+      /* ---------- AI: fill my card from my own words ---------- */
+      let kcAiSuggestion = null;
+      function kcAiNote() {
+        const note = document.getElementById('kc-ai-note');
+        if (!note) return;
+        note.textContent = !kcHere ? 'Open the public page to use the AI.' : !kcMe ? 'Sign in with Discord (above) to use the AI.' : kcMe.ai === false ? 'The AI is resting right now - try again later.' : 'It reads only what you write here, and takes up to a minute.';
+      }
+      function kcRenderAiFill() {
+        const host = document.getElementById('kc-profile');
+        if (!host) return;
+        const panel = document.createElement('div');
+        panel.className = 'kc-panel';
+        panel.id = 'kc-ai';
+        panel.innerHTML = '<div class="kc-panel-head">✨ Fill my card with AI<span class="kc-sub">Say what you are into - and what you are not - in your own words. JARVIS suggests ratings and badges; nothing changes until you say so.</span></div>'
+          + '<div class="kc-ai-body"><textarea id="kc-ai-text" class="kc-ai-in" maxlength="1200" rows="3" placeholder="e.g. Bratty switch, mostly sub. Love praise, rope and being teased. Curious about wax. Hard no on blood and feet."></textarea>'
+          + '<div class="kc-ai-go"><button type="button" class="kc-btn" data-ai="suggest" style="--c:#c59bff">✨ Suggest</button><span class="kc-note" id="kc-ai-note"></span></div></div>'
+          + '<div class="kc-ai-out" id="kc-ai-out"></div>';
+        host.insertBefore(panel, host.firstChild);
+        panel.addEventListener('click', async (e) => {
+          const b = e.target.closest('[data-ai]');
+          if (!b) return;
+          const act = b.getAttribute('data-ai');
+          if (act === 'blanks' || act === 'all') return kcApplySuggestion(act === 'all');
+          if (act === 'discard') { kcAiSuggestion = null; return kcShowSuggestion(); }
+          const ta = document.getElementById('kc-ai-text');
+          const text = ta.value.trim();
+          if (!text) { ta.focus(); return; }
+          const was = b.textContent;
+          b.disabled = true;
+          b.textContent = '✨ Thinking…';
+          try {
+            kcAiSuggestion = await kcAskAi('fill', text, { badges: KB_GROUPS.flatMap(([g, list]) => list.map(([c, l]) => [c, g, l])) });
+            kcShowSuggestion();
+            if (!Object.keys(kcAiSuggestion.ratings || {}).length && !(kcAiSuggestion.badges || []).length) kcToast('Nothing to suggest from that - say a little more about what you like.');
+          } catch (err) { kcToast('No suggestions: ' + err.message); }
+          b.disabled = false;
+          b.textContent = was;
+        });
+        kcAiNote();
+      }
+      // How many kinks a choice would change: blanks only, or everything it suggests.
+      function kcSuggestionMerge(all) {
+        const out = {};
+        Object.entries((kcAiSuggestion && kcAiSuggestion.ratings) || {}).forEach(([code, [a, b]]) => {
+          const cur = answers[code] || [];
+          const na = a && (all || !cur[0]) ? a : cur[0];
+          const nb = b && (all || !cur[1]) ? b : cur[1];
+          if ((na || nb) && (na !== cur[0] || nb !== cur[1])) out[code] = [na, nb];
+        });
+        return out;
+      }
+      function kcShowSuggestion() {
+        const out = document.getElementById('kc-ai-out');
+        if (!out) return;
+        const sg = kcAiSuggestion;
+        if (!sg) { out.innerHTML = ''; return; }
+        const items = new Map(categories.flatMap((c) => c.items.map((it) => [String(it.code), { it, cat: c }])));
+        const groups = Object.fromEntries(LEGEND.map((e) => [e.key, []]));
+        Object.entries(sg.ratings || {}).forEach(([code, [a, b]]) => {
+          const x = items.get(code);
+          if (!x) return;
+          const roles = x.cat.roles || [];
+          const two = !x.it.mutual && roles.length > 1;
+          if (a) groups[a].push(x.it.name + (two ? ' (' + roles[0] + ')' : ''));
+          if (b && two) groups[b].push(x.it.name + ' (' + roles[1] + ')');
+        });
+        const badges = (sg.badges || []).map((c) => KB_BY_CODE.get(c)).filter(Boolean);
+        const blanks = Object.keys(kcSuggestionMerge(false)).length, every = Object.keys(kcSuggestionMerge(true)).length;
+        out.innerHTML = '<div class="kc-ai-sum"><b>' + Object.keys(sg.ratings || {}).length + '</b> kinks and <b>' + badges.length + '</b> badges suggested' + (sg.vibe ? ' · vibe "' + kcEsc(sg.vibe) + '"' : '') + '</div>'
+          + LEGEND.filter((e) => groups[e.key].length).map((e) => '<div class="kc-ai-grp"><span class="kc-ai-lvl" style="--c:var(--level-' + e.key + ')">' + e.label + '</span> ' + groups[e.key].map(kcEsc).join(', ') + '</div>').join('')
+          + (badges.length ? '<div class="kc-ai-grp"><span class="kc-ai-lvl" style="--c:var(--accent)">Badges</span> ' + badges.map(kcEsc).join(', ') + '</div>' : '')
+          + '<div class="kc-ai-acts"><button type="button" class="kc-btn" data-ai="blanks" style="--c:#4fc47a">✓ Fill what I have not rated (' + blanks + ')</button>'
+          + '<button type="button" class="kc-btn" data-ai="all" style="--c:#ffc04d">✓ Use all of it (' + every + ')</button>'
+          + '<button type="button" class="kc-btn" data-ai="discard" style="--c:#e0344f">✕ Discard</button></div>';
+      }
+      function kcApplySuggestion(all) {
+        const sg = kcAiSuggestion;
+        if (!sg) return;
+        Object.entries(kcSuggestionMerge(all)).forEach(([code, v]) => { answers[code] = v; });
+        (sg.badges || []).forEach((c) => kbChosen.add(c));
+        if (sg.vibe && !vibeValue.trim()) { vibeValue = sg.vibe; kcSyncVibe(true); }
+        kcAiSuggestion = null;
+        kcShowSuggestion();
+        updateHash();
+        kcToast('Filled in - ↶ Undo takes it back.');
+      }
+
+      /* ---------- Compare with someone's card ---------- */
+      const KC_SCORE = { love: 3, like: 2, curious: 1, soft: -1, hard: -5 };
+      function kcReadLink(text) {
+        let h = String(text || '').trim();
+        const at = h.indexOf('#');
+        if (at >= 0) h = h.slice(at + 1);
+        const segs = h.split('|').filter((x) => !/^[a-z]:/.test(x));
+        let name = '', rest = '';
+        if (segs.length >= 2) { name = segs[0]; rest = segs[segs.length - 1]; } else if (segs.length === 1) { if (segs[0].includes('=')) rest = segs[0]; else name = segs[0]; }
+        try { name = decodeURIComponent(name); } catch (e) { /* as written */ }
+        const got = {};
+        rest.split(',').forEach((pair) => {
+          const [code, val] = pair.split('=');
+          if (!code || !val) return;
+          const a = LEGEND[parseInt(val[0], 36)], b = val.length > 1 ? LEGEND[parseInt(val[1], 36)] : null;
+          if (a || b) got[code] = [a ? a.key : undefined, b ? b.key : undefined];
+        });
+        return { name: name.slice(0, 32), answers: got };
+      }
+      function kcCompare(theirs) {
+        const out = { great: [], explore: [], talk: [], clash: [] };
+        let rated = 0, good = 0;
+        categories.forEach((cat) => cat.items.forEach((it) => {
+          const m = answers[it.code] || [], t = theirs[it.code] || [];
+          const roles = cat.roles || [];
+          // you on one side meet them on the other: your Giving with their Receiving
+          const pairs = it.mutual || roles.length < 2 ? [[m[0], t[0], '']] : [[m[0], t[1], roles[0]], [m[1], t[0], roles[1]]];
+          pairs.forEach(([x, y, role]) => {
+            if (!x || !y) return;
+            const sx = KC_SCORE[x], sy = KC_SCORE[y];
+            if (sx <= 0 && sy <= 0) return; // neither wants it: nothing to meet on
+            rated++;
+            const label = it.name + (role ? ' (you: ' + role + ')' : '');
+            if (sx < -1 || sy < -1) out.clash.push(label);
+            else if (sx < 0 || sy < 0) out.talk.push(label);
+            else if (sx >= 2 && sy >= 2) { out.great.push(label); good += 1; }
+            else { out.explore.push(label); good += 0.5; }
+          });
+        }));
+        return { ...out, rated, pct: rated ? Math.round(100 * good / rated) : 0 };
+      }
+      function kcRenderCompare() {
+        const host = document.getElementById('kc-profile');
+        if (!host) return;
+        const panel = document.createElement('div');
+        panel.className = 'kc-panel';
+        panel.id = 'kc-cmp';
+        panel.innerHTML = '<div class="kc-panel-head">⇄ Compare<span class="kc-sub">Paste someone\'s Kink List link to see where you two meet. It stays on this page.</span></div>'
+          + '<div class="kc-cmp-body"><input id="kc-cmp-in" class="kc-ai-in" placeholder="Their link: https://…/kinklist#…">'
+          + '<button type="button" class="kc-btn" data-cmp="go" style="--c:#8fd3ff">⇄ Compare</button></div><div class="kc-cmp-out" id="kc-cmp-out"></div>';
+        host.appendChild(panel);
+        const go = () => {
+          const raw = document.getElementById('kc-cmp-in').value;
+          const out = document.getElementById('kc-cmp-out');
+          const them = kcReadLink(raw);
+          if (!Object.keys(them.answers).length) { out.innerHTML = '<div class="kc-note">That link has no ratings on it - copy the whole link from their Kink List.</div>'; return; }
+          const r = kcCompare(them.answers);
+          const who = them.name ? kcEsc(them.name) : 'them';
+          const grp = (key, title, colour) => (r[key].length ? '<div class="kc-cmp-grp" style="--c:' + colour + '"><h5>' + title + ' · ' + r[key].length + '</h5><div class="kc-chips">'
+            + r[key].map((x) => '<span class="kc-chip" style="--c:' + colour + '">' + kcEsc(x) + '</span>').join('') + '</div></div>' : '');
+          out.innerHTML = '<div class="kc-cmp-sum">You and <b>' + who + '</b>: <span class="kc-pct">' + r.pct + '%</span> on the ' + r.rated + ' kinks one of you wants and you both rated</div>'
+            + grp('great', '💞 You both want it', 'var(--level-love)')
+            + grp('explore', '✨ Worth exploring', 'var(--level-curious)')
+            + grp('talk', '💬 Talk first: a soft limit for one of you', 'var(--level-soft)')
+            + grp('clash', '⛔ A hard limit for one of you', 'var(--level-hard)')
+            + (r.rated ? '' : '<div class="kc-note">Rate a few more kinks (both of you) to see where you meet.</div>');
+        };
+        panel.addEventListener('click', (e) => { if (e.target.closest('[data-cmp="go"]')) go(); });
+        document.getElementById('kc-cmp-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+      }
+
+      /* ---------- Undo / redo ---------- */
+      let kcPast = [], kcFuture = [], kcLastPush = 0;
+      function kcRemember(next) {
+        const cur = kcLink();
+        if (next === cur) return;
+        const el = document.activeElement;
+        const typing = el && ((el.tagName === 'INPUT' && el.type === 'text') || el.tagName === 'TEXTAREA');
+        const t = Date.now();
+        if (!(typing && kcPast.length && t - kcLastPush < 900)) kcPast.push(cur); // typing: one step per pause
+        kcLastPush = t;
+        if (kcPast.length > 200) kcPast.shift();
+        kcFuture = [];
+        kcPaintHistory();
+      }
+      function kcHistoryReset() { kcPast = []; kcFuture = []; kcPaintHistory(); }
+      function kcGo(link) { kcShowLink(link); kcAutosave(); kcPaintHistory(); }
+      function kcUndo() { if (!kcPast.length) return; kcFuture.push(kcLink()); kcGo(kcPast.pop()); }
+      function kcRedo() { if (!kcFuture.length) return; kcPast.push(kcLink()); kcGo(kcFuture.pop()); }
+      function kcPaintHistory() {
+        document.querySelectorAll('[data-hist="undo"]').forEach((b) => { b.disabled = !kcPast.length; });
+        document.querySelectorAll('[data-hist="redo"]').forEach((b) => { b.disabled = !kcFuture.length; });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+        const el = e.target;
+        if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return; // their own undo there
+        const k = e.key.toLowerCase();
+        if (k === 'z' && !e.shiftKey) { e.preventDefault(); kcUndo(); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); kcRedo(); }
+      });
+
+      /* ---------- Find a kink ---------- */
+      let kcQuery = '';
+      function kcApplySearch() {
+        const q = kcQuery.trim().toLowerCase();
+        document.querySelectorAll('#sheet-wrap .item-row, #categories-grid .item-row').forEach((row) => {
+          const n = row.querySelector('.item-name');
+          const hit = !!q && !!n && (n.textContent.toLowerCase().includes(q) || String(n.title || '').toLowerCase().includes(q));
+          row.classList.toggle('kc-hit', hit);
+          row.classList.toggle('kc-miss', !!q && !hit);
+        });
+      }
+      function kcRenderTools() {
+        document.querySelectorAll('.kc-tools').forEach((el) => {
+          el.innerHTML = '<button type="button" class="kc-btn" data-hist="undo" style="--c:#a59aa9" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>'
+            + '<button type="button" class="kc-btn" data-hist="redo" style="--c:#a59aa9" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>'
+            + '<input type="search" class="kc-find" placeholder="🔍 Find a kink" aria-label="Find a kink">';
+        });
+        document.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-hist]');
+          if (b) (b.getAttribute('data-hist') === 'undo' ? kcUndo : kcRedo)();
+        });
+        document.querySelectorAll('.kc-find').forEach((inp) => {
+          inp.addEventListener('input', () => {
+            kcQuery = inp.value;
+            document.querySelectorAll('.kc-find').forEach((o) => { if (o !== inp) o.value = inp.value; });
+            kcApplySearch();
+          });
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') { inp.value = ''; kcQuery = ''; document.querySelectorAll('.kc-find').forEach((o) => { o.value = ''; }); kcApplySearch(); }
+            if (e.key === 'Enter') { const hit = [...document.querySelectorAll('.item-row.kc-hit')].find((r) => r.offsetParent); if (hit) hit.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+          });
+        });
+        kcPaintHistory();
+      }
+      // the panels: AI first, Compare last; undo and find beside the account strip
+      kcRenderAiFill();
+      kcRenderCompare();
+      kcRenderTools();
+
+      /* ---------- Feedback ---------- */
+      const KC_FB_KINDS = [['add', 'Add a kink'], ['broken', "Something's broken"], ['idea', 'Idea']];
+      function openFeedback() {
+        let kind = 'add';
+        const m = document.createElement('div');
+        m.className = 'sv-modal';
+        m.innerHTML = '<div class="sv-card" role="dialog" aria-label="Feedback">'
+          + '<div class="sv-top"><b>Feedback</b><span class="sv-prog">Straight to the Kink Cards team</span><button class="sv-x" title="Close (Esc)">✕</button></div>'
+          + '<div class="kc-fb-kinds">' + KC_FB_KINDS.map(([k, label]) => '<button type="button" data-fb="' + k + '"' + (k === kind ? ' class="on"' : '') + '>' + label + '</button>').join('') + '</div>'
+          + '<textarea class="kc-fb-text" maxlength="1500" placeholder="What should we add or fix? A kink, a badge, something that does not work…"></textarea>'
+          + (kcMe ? '<div class="kc-fb-who">Sent as ' + kcEsc(kcMe.name) + ' (Discord)</div>' : '<input class="kc-fb-name" maxlength="40" placeholder="Your name (optional)" value="' + kcEsc(nameValue || '') + '">')
+          + '<div class="sv-nav"><button data-fbact="close">Cancel</button><button class="sv-go" data-fbact="send">Send</button></div></div>';
+        const card = m.firstChild;
+        const close = () => { document.removeEventListener('keydown', onKey); m.remove(); };
+        const ta = card.querySelector('.kc-fb-text');
+        card.addEventListener('click', async (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          if (b.hasAttribute('data-fb')) {
+            kind = b.getAttribute('data-fb');
+            card.querySelectorAll('[data-fb]').forEach((x) => x.classList.toggle('on', x === b));
+            return;
+          }
+          if (b.classList.contains('sv-x') || b.getAttribute('data-fbact') === 'close') return close();
+          if (b.getAttribute('data-fbact') !== 'send') return;
+          const text = ta.value.trim();
+          if (!text) { ta.focus(); return; }
+          b.disabled = true; b.textContent = 'Sending…';
+          try {
+            const nm = card.querySelector('.kc-fb-name');
+            const r = await fetch(KC_API + '/feedback', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, text, name: nm ? nm.value : '' }) });
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(j.error || r.status);
+            close();
+            kcToast("Thanks! Sent to the Kink Cards team.");
+          } catch (err) {
+            b.disabled = false; b.textContent = 'Send';
+            kcToast('Not sent: ' + (err.message || err));
+          }
+        });
+        m.addEventListener('click', (e) => { if (e.target === m) close(); });
+        function onKey(e) { if (e.key === 'Escape') close(); }
+        document.addEventListener('keydown', onKey);
+        document.body.appendChild(m);
+        ta.focus();
+      }
+      if (kcHere) {
+        const fb = document.createElement('button');
+        fb.type = 'button';
+        fb.className = 'kc-fb-btn';
+        fb.textContent = '💬 Feedback';
+        fb.title = 'Something to add or fix? Tell us.';
+        fb.addEventListener('click', openFeedback);
+        document.body.appendChild(fb);
+      }
+
+      /* ---------- SexValues ---------- */
+      function svEncode() {
+        if (!svAnswers.some((a) => a !== null)) return '';
+        return 's:' + svAnswers.map((a) => a === null ? '-' : String(SV_CHOICES.findIndex((c) => c[1] === a))).join('');
+      }
+      function svDecode(seg) {
+        svAnswers = SV_QUESTIONS.map(() => null);
+        const code = String(seg || '').slice(2);
+        for (let i = 0; i < Math.min(code.length, SV_QUESTIONS.length); i++) {
+          const c = SV_CHOICES[parseInt(code[i], 10)];
+          svAnswers[i] = c ? c[1] : null;
+        }
+      }
+      // 8values' scoring, over the statements answered: the first value's share, 0-100.
+      function svScores() {
+        const out = {};
+        for (const ax of SV_AXES) {
+          let total = 0, max = 0;
+          SV_QUESTIONS.forEach((q, i) => {
+            if (q[1] !== ax.key || svAnswers[i] === null) return;
+            total += svAnswers[i] * q[2];
+            max += Math.abs(q[2]);
+          });
+          out[ax.key] = max ? Math.round((max + total) / (2 * max) * 100) : null;
+        }
+        return out;
+      }
+      // On the picture: every axis as a small bar, both sides and their shares.
+      // In the page's own header (narrow screens): the side each axis leans to.
+      // One axis as a two-sided bar: each side in its colour, as wide as its share.
+      // Not answered yet: both sides named, the bar empty.
+      function svBar(ax, p) {
+        if (p === null) {
+          return '<span class="sv-mini"><span class="sv-ends"><span style="color:' + ax.lc + '">' + ax.minus + '</span><span style="color:' + ax.rc + '">' + ax.plus + '</span></span><span class="sv-track"></span></span>';
+        }
+        return '<span class="sv-mini"><span class="sv-ends"><span' + (p < 50 ? ' class="win"' : '') + ' style="color:' + ax.lc + '">' + ax.minus + ' ' + (100 - p) + '%</span>'
+          + '<span' + (p >= 50 ? ' class="win"' : '') + ' style="color:' + ax.rc + '">' + p + '% ' + ax.plus + '</span></span>'
+          + '<span class="sv-track"><i style="width:' + (100 - p) + '%;background:' + ax.lc + '"></i><i style="width:' + p + '%;background:' + ax.rc + '"></i></span></span>';
+      }
+      function paintSvLine(el, onSheet = !!el.closest('.sheet')) {
+        const sc = svScores();
+        const axes = SV_AXES.filter((ax) => sc[ax.key] !== null);
+        if (!axes.length) { el.innerHTML = el.closest('.sheet.live') ? '<span class="kc-hint">SexValues: answer the statements above, and your five results show here</span>' : ''; return; }
+        if (onSheet) {
+          el.innerHTML = '<span class="sv-lbl">SexValues</span>' + axes.map((ax) => svBar(ax, sc[ax.key])).join('');
+          return;
+        }
+        el.innerHTML = '<span class="sv-lbl">SexValues</span>' + axes.map((ax) => {
+          const p = sc[ax.key];
+          const [label, share] = p >= 50 ? [ax.plus, p] : [ax.minus, 100 - p];
+          return '<span>' + label + ' <b>' + share + '%</b></span>';
+        }).join('');
+      }
+      function paintSvLines() { document.querySelectorAll('.sv-line').forEach((el) => paintSvLine(el)); }
+
+      function openSexValues() {
+        let qi = Math.max(0, svAnswers.findIndex((a) => a === null));
+        if (svAnswers.every((a) => a !== null)) qi = SV_QUESTIONS.length;
+        const m = document.createElement('div');
+        m.className = 'sv-modal';
+        m.innerHTML = '<div class="sv-card" role="dialog" aria-label="SexValues"></div>';
+        const card = m.firstChild;
+        const close = () => { document.removeEventListener('keydown', onKey); m.remove(); };
+        const answer = (v) => { svAnswers[qi] = v; updateHash(); paintSvLines(); qi++; draw(); };
+        function draw() {
+          const done = svAnswers.filter((a) => a !== null).length;
+          const head = '<div class="sv-top"><b>SexValues</b><span class="sv-prog">' + done + ' / ' + SV_QUESTIONS.length + ' answered</span><button class="sv-x" title="Close (Esc)">✕</button></div>';
+          const credit = '<div class="sv-credit">Questions and scoring from <a href="https://sexvalues.github.io" target="_blank" rel="noopener">SexValues</a> (MIT). Your answers stay in your link and on your picture.</div>';
+          if (qi >= SV_QUESTIONS.length) {
+            const sc = svScores();
+            card.innerHTML = head + '<div class="sv-bars">' + SV_AXES.map((ax) => svBar(ax, sc[ax.key])).join('') + '</div><div class="sv-nav"><button data-sv="back">‹ Back</button><button data-sv="retake">Start over</button><button class="sv-go" data-sv="close">Done</button></div>' + credit;
+          } else {
+            const q = SV_QUESTIONS[qi];
+            card.innerHTML = head + '<div class="sv-q">' + q[0].replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])) + '</div><div class="sv-ans">'
+              + SV_CHOICES.map((c, i) => '<button data-sv-v="' + i + '"' + (svAnswers[qi] === c[1] ? ' class="on"' : '') + '><kbd>' + (i + 1) + '</kbd>' + c[0] + '</button>').join('')
+              + '</div><div class="sv-nav"><button data-sv="back"' + (qi ? '' : ' disabled') + '>‹ Back</button><button data-sv="skip">Not sure</button><button class="sv-go" data-sv="results">Results</button></div>' + credit;
+          }
+          card.querySelector('.sv-x').onclick = close;
+        }
+        card.addEventListener('click', (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          if (b.hasAttribute('data-sv-v')) return answer(SV_CHOICES[+b.getAttribute('data-sv-v')][1]);
+          const act = b.getAttribute('data-sv');
+          if (act === 'back') { qi = Math.max(0, qi - 1); draw(); }
+          if (act === 'skip') { svAnswers[qi] = null; updateHash(); paintSvLines(); qi++; draw(); }
+          if (act === 'results') { qi = SV_QUESTIONS.length; draw(); }
+          if (act === 'retake') { svAnswers = SV_QUESTIONS.map(() => null); updateHash(); paintSvLines(); qi = 0; draw(); }
+          if (act === 'close') close();
+        });
+        m.addEventListener('click', (e) => { if (e.target === m) close(); });
+        function onKey(e) {
+          if (e.key === 'Escape') return close();
+          if (qi < SV_QUESTIONS.length && /^[1-5]$/.test(e.key)) answer(SV_CHOICES[+e.key - 1][1]);
+          if (e.key === 'Backspace' && qi > 0) { e.preventDefault(); qi--; draw(); }
+        }
+        document.addEventListener('keydown', onKey);
+        document.body.appendChild(m);
+        draw();
+      }
+      document.querySelectorAll('.sv-open').forEach((b) => b.addEventListener('click', openSexValues));
+
+      function updateHash() {
+        try {
+          let parts = [];
+          if (nameValue && nameValue.trim()) parts.push(encodeURIComponent(nameValue.trim()));
+          if (vibeValue && vibeValue.trim()) parts.push('v:' + encodeURIComponent(vibeValue.trim()));
+          const sv = svEncode();
+          if (sv) parts.push(sv);
+          if (kbChosen.size) parts.push('b:' + [...kbChosen].sort((a, b) => a - b).join('.'));
+          const lk = kcLookEncode();
+          if (lk) parts.push(lk);
+          let ans = [];
+          for (const cat of categories) {
+            for (const item of cat.items) {
+              const arr = answers[item.code];
+              if (!arr) continue;
+              let a = arr[0] ? LEGEND_INDEX[arr[0]].toString(36) : (arr[1] && !item.mutual ? '-' : '');
+              let b = arr[1] ? LEGEND_INDEX[arr[1]].toString(36) : '';
+              if (a || b) ans.push(item.code + '=' + a + (item.mutual ? '' : b));
+            }
+          }
+          if (ans.length) parts.push(ans.join(','));
+          kcRemember(parts.join('|'));
+          window.location.hash = '#' + parts.join('|');
+          kcAutosave();
+        } catch (e) {}
+      }
+      function parseHash() {
+        try {
+          let hash = window.location.hash.replace(/^#/, '');
+          if (!hash) return;
+          // name | s:SexValues | ratings - any may be missing; ratings always have "=".
+          let segs = hash.split('|');
+          svDecode(segs.find((x) => x.startsWith('s:')) || '');
+          const kbSeg = segs.find((x) => x.startsWith('b:'));
+          kbChosen = new Set(kbSeg ? kbSeg.slice(2).split('.').map(Number).filter((c) => KB_BY_CODE.has(c)) : []);
+          const vSeg = segs.find((x) => x.startsWith('v:'));
+          try { vibeValue = vSeg ? decodeURIComponent(vSeg.slice(2)).slice(0, 24) : ''; } catch (e) { vibeValue = ''; }
+          kcSyncVibe();
+          kcLookDecode(segs.find((x) => x.startsWith('t:')) || '');
+          segs = segs.filter((x) => !/^[a-z]:/.test(x)); // what is left: the name and the ratings
+          paintKbLines();
+          if (typeof syncProfile === 'function') syncProfile();
+          let name = '', rest = '';
+          if (segs.length >= 2) { name = segs[0]; rest = segs[segs.length - 1]; }
+          else if (segs.length === 1) { if (segs[0].includes('=')) rest = segs[0]; else name = segs[0]; }
+          paintSvLines();
+          if (name && name.length < 33) {
+            nameValue = decodeURIComponent(name);
+            nameInput.value = nameValue;
+            if (liveNameInput) liveNameInput.value = nameValue;
+          } else if (!name) {
+            nameValue = '';
+            nameInput.value = '';
+            if (liveNameInput) liveNameInput.value = '';
+          }
+          answers = {};
+          if (rest) {
+            rest.split(',').forEach(pair => {
+              let [code, val] = pair.split('=');
+              if (!code || !val || !KNOWN_CODES.has(code)) return;
+              let arr = [];
+              arr[0] = LEGEND[parseInt(val[0],36)]?.key || undefined;
+              arr[1] = (val.length>1 && !isNaN(parseInt(val[1],36))) ? LEGEND[parseInt(val[1],36)]?.key : undefined;
+              if (arr[0] || arr[1]) answers[code] = arr;
+            });
+          }
+        } catch (e) {}
+      }
+      window.addEventListener('hashchange', function() {
+        parseHash();
+        renderAll();
+      });
+      parseHash();
+      renderAll();
+
+      let lastWide = wideMQ.matches;
+      window.addEventListener('resize', () => {
+        const w = wideMQ.matches;
+        if (w !== lastWide) { lastWide = w; renderAll(); }
+        else if (w) fitSheetScale();
+        else renderAll();
+      });
+
+      /* ---------- Export: hidden 2400 x 1600 copy, html2canvas at scale 1 ---------- */
+      let exporting = false;
+      async function exportAsPng() {
+        if (exporting) return;
+        exporting = true;
+        let sheet = null;
+        try {
+          if (typeof html2canvas === 'undefined') throw new Error('html2canvas missing');
+          const L = getLayout();
+          const crest = await crestPromise;
+          sheet = makeSheet(L.k, L.rowH);
+          sheet.classList.add('sheet-export');
+          await kcExportLook(sheet);
+          sheet.style.position = 'absolute';
+          sheet.style.left = '-10000px';
+          sheet.style.top = '0';
+          sheet.appendChild(makeHeader(false, crest));
+          sheet.appendChild(makeCols(L));
+          document.body.appendChild(sheet);
+          fitNames(sheet);
+          const imgs = Array.from(sheet.querySelectorAll('img'));
+          await Promise.all(imgs.map(img => img.complete ? Promise.resolve() :
+            new Promise(res => { img.onload = res; img.onerror = res; })));
+          await new Promise(r => requestAnimationFrame(() => r()));
+          let canvas = await html2canvas(sheet, {
+            backgroundColor: kcLook.bg,
+            useCORS: true,
+            scale: 1,
+            width: SHEET_W,
+            height: SHEET_H,
+            windowWidth: SHEET_W,
+            windowHeight: SHEET_H,
+            logging: false
+          });
+          if (canvas.width !== SHEET_W || canvas.height !== SHEET_H) {
+            const fixed = document.createElement('canvas');
+            fixed.width = SHEET_W; fixed.height = SHEET_H;
+            const fctx = fixed.getContext('2d');
+            fctx.fillStyle = kcLook.bg;
+            fctx.fillRect(0, 0, SHEET_W, SHEET_H);
+            fctx.drawImage(canvas, 0, 0);
+            canvas = fixed;
+          }
+          const url = canvas.toDataURL("image/png");
+          const a = document.createElement('a');
+          a.href = url;
+          let fname = "kinklist";
+          if (nameValue && nameValue.trim()) fname += "-" + nameValue.replace(/[^\w\-]+/g,'_');
+          fname += ".png";
+          a.download = fname;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); }, 100);
+        } catch (e) {
+          alert("Export failed. Please try again.");
+        } finally {
+          if (sheet && sheet.parentNode) sheet.parentNode.removeChild(sheet);
+          exporting = false;
+        }
+      }
+    });
+  </script>
+  <script src="tour.js"></script>
+</body>
+</html>
