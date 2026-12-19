@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>The Blacked Covenant</title>
-<meta name="description" content="SpadeOS: a grown folks' community desktop, built in a lab.">
+<meta name="description" content="CovenantOS: The Blacked Covenant's desktop, built in a lab.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%99%A0%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <style>
-:root{--gold:#f1c40f;--pink:#ff4fa8;--ink:#070608;--panel:#131015;--line:#4a3d16;--text:#f5edd6;--soft:#c9bb92;--lab:#5dffa0}
+:root{--gold:#f1c40f;--violet:#9b4de6;--ink:#070608;--panel:#130f18;--line:#4a3d16;--text:#f5edd6;--soft:#c9bb92;--lab:#5dffa0}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:radial-gradient(circle at 25% 15%,#3a1030 0,transparent 45%),radial-gradient(circle at 80% 85%,#3b2f07 0,transparent 45%),var(--ink);color:var(--text);font:16px/1.5 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+body{background:radial-gradient(circle at 25% 15%,#2b1040 0,transparent 45%),radial-gradient(circle at 80% 85%,#3b2f07 0,transparent 45%),var(--ink);color:var(--text);font:16px/1.5 "Segoe UI",system-ui,sans-serif;overflow:hidden}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--lab);outline-offset:2px}
@@ -25,9 +25,9 @@ h1,h2{font-family:Georgia,serif;color:var(--gold);margin:.2em 0}
 #icons i{display:block;font-style:normal;font-size:36px;line-height:1.2}
 .win{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:78vh;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--gold);border-radius:12px;box-shadow:0 18px 60px #000c;overflow:hidden}
 .win[hidden]{display:none}
-.bar{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 14px;background:linear-gradient(90deg,#3d3108,#471234);font-weight:600;cursor:move;touch-action:none;user-select:none}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 14px;background:linear-gradient(90deg,#3d3108,#341250);font-weight:600;cursor:move;touch-action:none;user-select:none}
 .bar button{width:36px;height:30px;border:0;border-radius:6px;background:#0005}
-.bar button:hover{background:var(--pink)}
+.bar button:hover{background:var(--violet)}
 .body{padding:16px 18px;overflow:auto}
 .body a{color:var(--gold)}
 .go{background:var(--gold);color:#17120a;border:0;border-radius:8px;padding:9px 14px;font-weight:700}
@@ -36,6 +36,13 @@ h1,h2{font-family:Georgia,serif;color:var(--gold);margin:.2em 0}
 #log{height:240px;overflow:auto;background:#020a05;border:1px solid #1d5c38;border-radius:8px;padding:10px;font:14px/1.5 Consolas,monospace;color:var(--lab)}
 #log p{margin:0 0 8px}#log .me{color:var(--soft)}
 canvas{display:block;width:100%;border-radius:10px;background:#080609}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:12px 0 4px}
+.form label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--soft)}
+.form .wide{grid-column:1/-1}
+.form input,.form select{background:#000;border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--text);font:inherit;font-size:15px;min-width:0}
+.form input[type=file]{padding:6px}
+.plain{background:none;border:1px solid var(--line);border-radius:8px;padding:9px 14px}
+@media(max-width:700px){.form{grid-template-columns:1fr}}
 #arena{position:relative;height:280px;background:#080609;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 #arena button{position:absolute;width:56px;height:56px;border:0;background:none;font-size:36px;line-height:1;padding:0;color:var(--gold)}
 #task{position:fixed;inset:auto 0 0;height:48px;display:flex;align-items:center;gap:10px;padding:0 10px;background:#0b090dee;border-top:1px solid var(--line)}
@@ -66,9 +73,17 @@ canvas{display:block;width:100%;border-radius:10px;background:#080609}
 <button class="go" id="danger" type="button">Do NOT press</button></div></section>
 
 <section class="win" id="card" data-icon="🪪" data-title="Member card" hidden><div class="body">
-<canvas id="cv" width="1012" height="638" role="img" aria-label="Your membership card"></canvas>
-<div class="row"><input id="nm" maxlength="22" autocomplete="off" aria-label="Name on the card" placeholder="Name on the card"><button class="go" id="save" type="button">Save picture</button></div>
-<p><small>Drawn in your browser. Nothing is sent anywhere.</small></p></div></section>
+<canvas id="cv" width="1012" height="638" role="img" aria-label="Your Blacked Covenant member card"></canvas>
+<div class="form">
+<label>Name<input id="nm" maxlength="24" autocomplete="off" placeholder="Your name in 3DX"></label>
+<label>Title<input id="tt" maxlength="32" autocomplete="off" placeholder="Member, Sister, Custodian..."></label>
+<label>Member since<input id="since" type="month"></label>
+<label>Style<select id="look"><option value="gold">Gold on black</option><option value="amethyst">Amethyst</option><option value="night">Silver night</option></select></label>
+<label class="wide">Photo<input id="ph" type="file" accept="image/*"></label>
+<label class="wide">Motto<input id="mt" maxlength="48" autocomplete="off" placeholder="A line of your own (optional)"></label>
+</div>
+<div class="row"><button class="go" id="save" type="button">Save picture</button><button type="button" id="clearph" class="plain">Remove photo</button></div>
+<p><small>Drawn in your browser. Your photo never leaves your device.</small></p></div></section>
 
 <section class="win" id="game" data-icon="🎯" data-title="Spade Panic" hidden><div class="body">
 <p>The spades got out. Catch as many as you can in 20 seconds!</p>
@@ -89,7 +104,7 @@ canvas{display:block;width:100%;border-radius:10px;background:#080609}
 <li><a href="https://github.com/Deaeath/3DXModKit">3DXModKit</a>: mods and better memory use</li></ul></div></section>
 
 <footer id="task"><button id="home" type="button">♠ Desktop</button><button id="off" type="button">Shut down</button><span id="clock"></span></footer>
-<button id="boot" type="button" aria-label="Start SpadeOS"></button>
+<button id="boot" type="button" aria-label="Start CovenantOS"></button>
 
 <script type="module">
 const NAME = 'The Blacked Covenant'; // the members' vote, December 2026: the one place to change it
@@ -143,19 +158,56 @@ $('ask').onsubmit = (e) => {
 let presses = 0;
 $('danger').onclick = () => { say(LINES.press[presses++ % LINES.press.length]); if (!calm) document.body.animate([{ filter: 'hue-rotate(0)' }, { filter: 'hue-rotate(360deg)' }], { duration: 1800, easing: 'ease-in-out' }); };
 
-// The card, drawn here
+// The member card, drawn here: the crest, a photo of their own, their name, title and when they joined.
+const LOOKS = {
+  gold: { bg: ['#0b090d', '#17101c'], metal: ['#fff3b0', '#f1c40f', '#a8780a'], ink: '#fff8e6', soft: '#c9bb92', glow: '#9b4de6' },
+  amethyst: { bg: ['#1a0a2a', '#3a1660'], metal: ['#fff3b0', '#e6b53a', '#a8780a'], ink: '#fff8e6', soft: '#d8c4f0', glow: '#c08cff' },
+  night: { bg: ['#05060a', '#141826'], metal: ['#ffffff', '#c9d1e0', '#7c8698'], ink: '#f2f5fa', soft: '#a9b2c3', glow: '#6c7cff' },
+};
+const crest = new Image(); crest.src = 'crest.png'; crest.onload = () => draw();
+let photo = null;
+const monthName = (v) => { const [y, m] = String(v || '').split('-').map(Number); return y && m ? new Date(y, m - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' }) : ''; };
+// A member number from the name and the date, so the same card always gets the same one.
+const numberOf = (s) => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0; return String(h % 10000).padStart(4, '0'); };
+function rounded(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function draw() {
-  const c = $('cv').getContext('2d'), name = $('nm').value.trim() || 'Your name here';
-  const g = c.createLinearGradient(0, 0, 1012, 638); g.addColorStop(0, '#fff3b0'); g.addColorStop(.5, '#f1c40f'); g.addColorStop(1, '#b7860b');
-  c.fillStyle = '#0b090d'; c.fillRect(0, 0, 1012, 638); c.strokeStyle = g; c.lineWidth = 10; c.strokeRect(16, 16, 980, 606); c.lineWidth = 2; c.strokeRect(34, 34, 944, 570);
-  c.fillStyle = g; c.font = '300px Georgia'; c.fillText('♠', 70, 410); c.font = '36px Georgia'; c.fillText(NAME.toUpperCase(), 350, 130, 600);
-  c.fillStyle = '#c9bb92'; c.font = '22px Segoe UI, sans-serif'; c.fillText('HONORARY MEMBERSHIP CARD', 350, 172);
-  c.fillStyle = '#fff'; c.font = '64px Georgia'; c.fillText(name, 350, 320, 600);
-  c.fillStyle = '#c9bb92'; c.font = 'italic 28px Georgia'; c.fillText('Membership is for life. No refunds.', 350, 400);
-  c.font = '22px Consolas, monospace'; c.fillText("Certified by Rick's Lab. Mostly harmless paperwork.", 350, 550, 600);
+  const c = $('cv').getContext('2d'), L = LOOKS[$('look').value] || LOOKS.gold;
+  const name = $('nm').value.trim() || 'Your name here', title = $('tt').value.trim() || 'Member', since = monthName($('since').value), motto = $('mt').value.trim();
+  const bg = c.createLinearGradient(0, 0, 1012, 638); bg.addColorStop(0, L.bg[0]); bg.addColorStop(1, L.bg[1]);
+  const metal = c.createLinearGradient(0, 0, 1012, 638); L.metal.forEach((s, i) => metal.addColorStop(i / (L.metal.length - 1), s));
+  c.clearRect(0, 0, 1012, 638); rounded(c, 0, 0, 1012, 638, 34); c.fillStyle = bg; c.fill();
+  const glow = c.createRadialGradient(820, 140, 10, 820, 140, 420); glow.addColorStop(0, L.glow + '55'); glow.addColorStop(1, L.glow + '00'); c.fillStyle = glow; c.fillRect(0, 0, 1012, 638);
+  c.strokeStyle = metal; c.lineWidth = 8; rounded(c, 18, 18, 976, 602, 24); c.stroke(); c.lineWidth = 1.5; rounded(c, 34, 34, 944, 570, 16); c.stroke();
+  // The header: crest and name of the group.
+  if (crest.complete && crest.naturalWidth) c.drawImage(crest, 52, 44, 104, 104);
+  c.fillStyle = metal; c.font = 'bold 40px Georgia, serif'; c.textBaseline = 'alphabetic'; c.fillText(NAME.toUpperCase(), 172, 104, 780);
+  c.fillStyle = L.soft; c.font = '20px "Segoe UI", sans-serif'; c.fillText('MEMBER CARD  ·  ' + 'Nº ' + numberOf(name + '|' + since), 174, 136);
+  // The photo, cut to fill its frame, or a spade where there is none.
+  const px = 60, py = 182, pw = 270, ph = 340;
+  c.save(); rounded(c, px, py, pw, ph, 18); c.clip(); c.fillStyle = '#000'; c.fillRect(px, py, pw, ph);
+  if (photo) { const s = Math.max(pw / photo.width, ph / photo.height), w = photo.width * s, h = photo.height * s; c.drawImage(photo, px + (pw - w) / 2, py + (ph - h) / 2, w, h); }
+  else { c.fillStyle = metal; c.font = '220px Georgia, serif'; c.textAlign = 'center'; c.fillText('♠', px + pw / 2, py + ph / 2 + 80); c.textAlign = 'left'; }
+  c.restore(); c.strokeStyle = metal; c.lineWidth = 4; rounded(c, px, py, pw, ph, 18); c.stroke();
+  // Who they are.
+  const tx = 370;
+  c.fillStyle = L.ink; c.font = 'bold 62px Georgia, serif'; c.fillText(name, tx, 262, 590);
+  c.fillStyle = metal; c.font = 'italic 34px Georgia, serif'; c.fillText(title, tx, 312, 590);
+  c.fillStyle = metal; c.fillRect(tx, 340, 560, 2);
+  c.fillStyle = L.soft; c.font = '20px "Segoe UI", sans-serif'; c.fillText('MEMBER SINCE', tx, 384);
+  c.fillStyle = L.ink; c.font = '30px Georgia, serif'; c.fillText(since || '—', tx, 420, 560);
+  if (motto) { c.fillStyle = L.soft; c.font = 'italic 26px Georgia, serif'; c.fillText('“' + motto + '”', tx, 480, 580); }
+  c.fillStyle = L.soft; c.font = '17px Consolas, monospace'; c.fillText("Issued by Rick's Lab · valid wherever the Covenant gathers", tx, 560, 590);
 }
-$('nm').oninput = draw;
-$('save').onclick = () => { draw(); const a = document.createElement('a'); a.download = 'membership-card.png'; a.href = $('cv').toDataURL('image/png'); a.click(); };
+['nm', 'tt', 'since', 'mt'].forEach((id) => { $(id).oninput = draw; });
+$('look').onchange = draw;
+$('ph').onchange = () => {
+  const f = $('ph').files[0]; if (!f) return;
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => { photo = img; draw(); }; img.onerror = () => { URL.revokeObjectURL(url); }; img.src = url;
+};
+$('clearph').onclick = () => { photo = null; $('ph').value = ''; draw(); };
+{ const now = new Date(); $('since').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`; }
+$('save').onclick = () => { draw(); const a = document.createElement('a'); a.download = ($('nm').value.trim() || 'member').replace(/[^\w-]+/g, '-') + '-covenant-card.png'; a.href = $('cv').toDataURL('image/png'); a.click(); };
 
 // Spade Panic
 let timer = 0;
@@ -179,7 +231,7 @@ function boot(lines) {
   const done = () => { clearInterval(booting); b.hidden = true; };
   b.onclick = done; booting = setInterval(() => { if (i < lines.length) b.textContent += lines[i++] + '\n'; else done(); }, calm ? 120 : 380);
 }
-boot(['SpadeOS 1.0, hand-built in Rick\'s Lab', 'warming up the flux kettle ........ ok', 'teaching the spades to behave ..... mostly', 'checking for adult supervision .... none found', '*burp* ............................ ok', '♠ welcome in']);
+boot(['CovenantOS 2.0, hand-built in Rick\'s Lab', 'counting the votes ................ 16 to 15', 'engraving the new name ............ The Blacked Covenant', 'warming up the flux kettle ........ ok', 'teaching the spades to behave ..... mostly', 'checking for adult supervision .... none found', '*burp* ............................ ok', '♠ welcome in']);
 $('off').onclick = () => { wins.forEach((w) => { w.hidden = true; }); boot(['shutting down ...', 'nice try. *burp* nobody leaves the lab.', 'turning it all back on ............ ok']); };
 </script>
 </body>
