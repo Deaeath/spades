@@ -70,12 +70,14 @@
   };
 
   // ---- under the box, for the first minute -------------------------------------------------------------------------------
+  /** The green dot and its words are one thing in the row: long words wrap beside the dot, not under it. */
+  const beside = (said) => el('span', { class: 'who-s' }, el('i', { class: 'dot' }), el('span', { text: said }));
   W.line = () => {
     const box = el('div', { class: 'who-in' }); let open = true;
     const draw = () => {
-      const g = way('google'); if (MP.lent) { const said = g ? g.says || '' : ''; box.hidden = !said; box.replaceChildren(...(said ? [el('p', { class: 'who-q' }, el('i', { class: 'dot' }), said)] : [])); return; } if (!W.ways || W.shut) { box.hidden = !W.shut; box.replaceChildren(...(W.shut ? [el('p', { class: 'who-q', text: W.shut })] : [])); return; } box.hidden = false; const change = el('button', { class: 'lk', type: 'button', text: 'Change', on: { click: () => W.open() } });
-      if (g && g.ready) { box.replaceChildren(el('p', { class: 'who-q' }, el('i', { class: 'dot' }), g.plan ? `Made with Google Flow, on your Google AI ${W.plan(g.plan)} plan: ${g.left} credits left. Pictures cost none.` : g.left ? `Made with Google Flow, free: ${g.left} of today’s ${g.most} credits left. Pictures cost none.` : `Made with Google Flow. Pictures are free; more film comes ${g.comes || 'tomorrow'}.`, change)); return; }
-      if (W.draws('picture')) { box.replaceChildren(el('p', { class: 'who-q' }, el('i', { class: 'dot' }), 'Made on this computer, free.', change)); return; }
+      const g = way('google'); if (MP.lent) { const said = g ? g.says || '' : ''; box.hidden = !said; box.replaceChildren(...(said ? [el('p', { class: 'who-q' }, beside(said))] : [])); return; } if (!W.ways || W.shut) { box.hidden = !W.shut; box.replaceChildren(...(W.shut ? [el('p', { class: 'who-q', text: W.shut })] : [])); return; } box.hidden = false; const change = el('button', { class: 'lk', type: 'button', text: 'Change', on: { click: () => W.open() } });
+      if (g && g.ready) { box.replaceChildren(el('p', { class: 'who-q' }, beside(g.plan ? `Made with Google Flow, on your Google AI ${W.plan(g.plan)} plan: ${g.left} credits left. Pictures cost none.` : g.left ? `Made with Google Flow, free: ${g.left} of today’s ${g.most} credits left. Pictures cost none.` : `Made with Google Flow. Pictures are free; more film comes ${g.comes || 'tomorrow'}.`), change)); return; }
+      if (W.draws('picture')) { box.replaceChildren(el('p', { class: 'who-q' }, beside('Made on this computer, free.'), change)); return; }
       const wait = g && g.going && g.going.state === 'waiting'; const said = g && g.going && g.going.says && !g.ready ? g.going.says : ''; const go = el('button', { class: 'btn', type: 'button', text: wait ? 'Show me the page' : 'Connect Google, free' }); go.addEventListener('click', MP.press(go, async () => { if (wait) { await MP.act('connect', { who: 'google', see: true }); return; } await W.connect('google'); }));
       box.replaceChildren(el('div', { class: 'who-c' }, el('div', null, el('b', { text: 'One press, and it draws and films anything' }), el('p', { role: 'status', text: said || 'Google gives everybody free pictures and about sixteen seconds of film a day. Sign in once; Runix does the rest.' })), el('div', { class: 'who-b' }, go, el('button', { class: 'lk', type: 'button', text: 'Other ways', on: { click: () => W.open() } }))));
     };
