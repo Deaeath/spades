@@ -114,10 +114,30 @@ dialog video,dialog img.whole{display:block;width:100%;max-height:72vh;object-fi
 .told .row .quiet{background:#ffffff0f}
 .close{position:absolute;top:12px;right:12px;z-index:3}
 
+/* the whole studio, over everything, for whoever has signed in */
+#enter,#who.go{margin:0;min-height:36px;padding:6px 18px;font-size:14px;white-space:nowrap}
+#studio{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#08060b}
+#studio .top{display:flex;align-items:center;gap:12px;flex:none;height:46px;padding:0 10px 0 16px;background:linear-gradient(180deg,#141019,#0a080d);border-bottom:1px solid #e6b53a40}
+#studio .mark{font:600 12.5px/1 var(--face);letter-spacing:.3em;text-transform:uppercase;color:var(--bright);white-space:nowrap}
+#today{flex:1;min-width:0;padding-left:4px;color:var(--soft);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#studio .quiet{min-height:32px;padding:4px 13px;font-size:13.5px;background:#ffffff0d;backdrop-filter:none;white-space:nowrap}
+#studio .quiet img{width:22px;height:22px}
+#studio iframe{flex:1;width:100%;min-height:0;border:0;background:#08060b}
+#studio iframe:focus{outline:0}
+#asleep{position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:2;width:max-content;max-width:calc(100% - 32px);padding:10px 18px;border-radius:14px;background:#1b1520f5;border:1px solid var(--gold);color:var(--text);font-size:14.5px;box-shadow:0 12px 44px #000b}
+#welcome{width:min(620px,94vw)}
+#welcome .told{padding:26px 28px 24px}
+#welcome h3{font-size:29px;margin-bottom:14px}
+#welcome li{margin:0 0 12px;color:var(--text)}
+#welcome ul{margin:0 0 20px;padding-left:20px}
+#welcome li::marker{color:var(--gold)}
+#welcome .go{margin:0}
+
 @media (max-width:1100px){.front{grid-template-columns:minmax(0,1fr)}.now{justify-self:start;text-align:left;order:-1;max-width:560px}.now .row{justify-content:flex-start}.now p{display:none}.grid{--n:3}}
 @media (min-width:761px) and (max-width:1100px){.card.big.four{grid-column:auto;grid-row:auto}.card.big.four span{font-size:16.5px;padding:44px 16px 13px}} /* so three columns come out full */
 @media (max-width:760px){
-  header{padding:14px 16px;gap:10px}header .mark{font-size:12px;letter-spacing:.2em;white-space:nowrap}.wide-only{display:none}.phone-only{display:block}
+  header{padding:14px 16px;gap:10px}header .mark{font-size:12px;letter-spacing:.2em;white-space:nowrap}header:has(#enter:not([hidden])) .mark{display:none}.wide-only{display:none}.phone-only{display:inline}
+  #studio .top{gap:8px;padding:0 8px}
   .screen{height:calc(100svh - 40px);min-height:560px}
   .front{gap:14px;padding-bottom:18px}h1{margin-bottom:12px}
   .ask textarea{font-size:17px}.go{flex:1;margin-left:0}
@@ -145,6 +165,7 @@ dialog video,dialog img.whole{display:block;width:100%;max-height:72vh;object-fi
   <span class="mark">Moving Pictures</span>
   <span class="grow"></span>
   <a class="quiet" id="home" href="../">♠&#xFE0E; <span class="wide-only">The club</span><span class="sr phone-only">The club</span></a>
+  <button class="go" type="button" id="enter" hidden><span class="wide-only">Open the </span><span class="phone-only">The </span>studio</button>
   <button class="quiet" type="button" id="who" hidden></button>
 </header>
 
@@ -196,8 +217,9 @@ dialog video,dialog img.whole{display:block;width:100%;max-height:72vh;object-fi
 </main>
 
 <footer>
+  <p><b>The studio</b> is free for everyone in The Blacked Covenant: 10 seconds of film and 20 pictures a day each. Cutting, titles, voices, music and effects have no count.</p>
   <p><b>In Discord,</b> just ask Rick: “Rick, make a film of a dragon asleep on a taxi rank.” It comes back in the same room.</p>
-  <p id="rules">Free for everyone in The Blacked Covenant: two films and five pictures a day each. Grown-ups only and nothing explicit here, no children, and no real people.</p>
+  <p id="rules">Grown-ups only and nothing explicit here, no children, and no real people.</p>
 </footer>
 
 <dialog id="large" aria-labelledby="largeT">
@@ -207,6 +229,29 @@ dialog video,dialog img.whole{display:block;width:100%;max-height:72vh;object-fi
     <div class="row"><button class="go" type="button" id="use" style="margin:0">Use these words</button><a class="quiet" id="save" download hidden>Save it</a><button class="quiet" type="button" id="drop" hidden>Delete it</button></div></div>
 </dialog>
 
+<section id="studio" aria-label="The studio" hidden>
+  <div class="top">
+    <a class="quiet" id="home2" href="../">♠&#xFE0E; <span class="wide-only">The club</span><span class="sr phone-only">The club</span></a>
+    <span class="mark wide-only">The Blacked Covenant</span>
+    <span id="today" role="status"></span>
+    <button class="quiet" type="button" id="toWall"><span class="wide-only">Made by the club</span><span class="phone-only">Club</span></button>
+    <button class="quiet" type="button" id="who2"></button>
+  </div>
+  <p id="asleep" role="status" style="margin:0" hidden></p>
+  <iframe id="app" title="Moving Pictures" sandbox="allow-scripts allow-downloads allow-popups allow-modals allow-forms" allow="fullscreen; clipboard-write; autoplay"></iframe>
+</section>
+
+<dialog id="welcome" aria-labelledby="welcomeT">
+  <div class="told"><h3 id="welcomeT">The whole studio is yours</h3>
+    <ul>
+      <li id="welcomeDay"></li>
+      <li>Bring in only what is yours to use. No photographs of real people, nobody under 18, nothing sexual.</li>
+      <li>What you make and bring in stays for two weeks on the computer the studio runs on, and whoever runs it can see it. Save what you love.</li>
+    </ul>
+    <div class="row"><button class="go" type="button" id="welcomeGo">Open the studio</button></div></div>
+</dialog>
+
+<script src="studio.js"></script>
 <script>
 'use strict';
 const at = new URLSearchParams(location.search);
@@ -241,10 +286,10 @@ const draw = (b, what, name) => { b.innerHTML = `<svg viewBox="0 0 24 24" aria-h
 // ---- the screen: the films one after another, until yours is on it ------------------------------------------------
 
 const frames = [...document.querySelectorAll('.screen>.film')].map((el) => ({ el, video: el.querySelector('video') }));
-let front = 0, showing = -1, playing = !calm, sound = false, yours = null, seen = true;
+let front = 0, showing = -1, playing = !calm, sound = false, yours = null, seen = true, covered = false;   // covered: the studio is over all of this
 $('ticks').innerHTML = FILMS.map(() => '<i></i>').join('');
 function put(frame, f) { frame.el.style.backgroundImage = f.still ? `url("${f.still}")` : ''; frame.el.classList.toggle('tall', Boolean(f.tall)); frame.el.style.backgroundPosition = f.spot || 'center'; frame.video.style.objectPosition = f.spot || 'center'; frame.video.hidden = !f.film; if (f.film && frame.video.dataset.src !== f.film) { frame.video.dataset.src = f.film; frame.video.src = f.film; } }
-function start(v) { v.muted = !sound; const p = v.play(); if (p) p.catch(() => { if (!v.muted) { sound = false; v.muted = true; draw($('sound'), 'off', 'Turn the sound on'); v.play().catch(() => {}); } }); }
+function start(v) { if (covered) return; v.muted = !sound; const p = v.play(); if (p) p.catch(() => { if (!v.muted) { sound = false; v.muted = true; draw($('sound'), 'off', 'Turn the sound on'); v.play().catch(() => {}); } }); }
 function show(f, n = -1) {
   const next = frames[1 - front], was = frames[front]; put(next, f); next.video.loop = n < 0; try { next.video.currentTime = 0; } catch {}
   next.el.classList.add('on'); was.el.classList.remove('on'); front = 1 - front; showing = n;
@@ -335,8 +380,9 @@ async function signOut() { try { await fetch(`${RELAY}/auth/logout`, { method: '
 window.addEventListener('storage', (e) => { if (e.key === KEY) hello(); });
 const left = (kind) => { if (!me || !me.movies) return null; const p = me.movies.presets.find((x) => x.id === `movies:${kind}`), t = me.movies.today[kind] || { mine: 0, all: 0 }; return p ? { mine: Math.max(0, p.each - t.mine), all: Math.max(0, p.all - t.all), each: p.each } : null; };
 function tellLimits() {
+  tellStudio();
   const w = $('who'); w.hidden = false; w.innerHTML = '';
-  if (me && me.avatar) { const i = document.createElement('img'); i.src = me.avatar; i.alt = ''; w.append(i); } const said = document.createElement('span'); said.textContent = me ? 'Sign out' : unsure ? 'Signing you in' : 'Sign in'; if (!me && !unsure) { const long = document.createElement('span'); long.className = 'wide-only'; long.textContent = ' with Discord'; said.append(long); } w.append(said); w.title = me ? `Signed in as ${me.name}` : ''; w.onclick = me ? signOut : unsure ? hello : signIn;
+  if (me && me.avatar) { const i = document.createElement('img'); i.src = me.avatar; i.alt = ''; w.append(i); } const said = document.createElement('span'); said.textContent = me ? 'Sign out' : unsure ? 'Signing you in' : 'Sign in'; if (!me && !unsure) { const long = document.createElement('span'); long.className = 'wide-only'; long.textContent = ' with Discord'; said.append(long); } w.append(said); w.className = me || unsure ? 'quiet' : 'go'; w.title = me ? `Signed in as ${me.name}` : ''; w.onclick = me ? signOut : unsure ? hello : signIn;
   if (job) return; const l = left(KIND);
   $('make').disabled = door === 'off' || Boolean(me && !me.member) || Boolean(l && !me.admin && !Math.min(l.mine, l.all));
   if (!me && refused) return say(refused, 'bad');
@@ -344,12 +390,13 @@ function tellLimits() {
   if (door === 'off') return say('The film machine opens soon. Until then, enjoy the show.');
   if (me && !me.member) return say('Moving Pictures is for members of The Blacked Covenant.');
   if (l && !me.admin) return say(!l.mine ? `That’s your ${l.each} ${KIND}s for today. More at midnight UTC.` : !l.all ? `The club has had all its ${KIND}s for today. More at midnight UTC.` : `${came ? `Hello ${me.name}. ` : ''}${Math.min(l.mine, l.all)} ${KIND}${Math.min(l.mine, l.all) === 1 ? '' : 's'} left for you today.${door === 'away' ? ' The lab is asleep just now: yours is made as soon as it wakes.' : KIND === 'film' ? ' One takes a minute or two.' : ''}`);
-  say(me ? '' : `Free for the club. ${KIND === 'film' ? 'Five seconds, sound and all, in a minute or two.' : 'A picture takes under a minute.'}`);
+  say(me ? '' : 'Free for the club. Sign in with Discord and the whole studio opens: pictures, films, stories, comics and songs, with everything to cut and dress them.');
 }
 async function hello() {
   try { door = (await api('/health')).movies || 'off'; } catch { door = 'away'; }
   clearTimeout(again);
   if (session()) { try { me = await api('/me'); unsure = 0; refused = ''; } catch (e) { if (e.status === 401) { forget(); me = null; unsure = 0; refused = came ? 'That sign-in did not hold. Try once more.' : 'Your sign-in has run out. Sign in again.'; came = false; } else { unsure += 1; again = setTimeout(hello, Math.min(30000, 3000 * unsure)); } } } else { me = null; unsure = 0; }
+  if (me && me.member) Studio.start({ api: API, session, id: me.id, on: heard }); else if (!unsure) { Studio.stop(); cover(false); }
   tellLimits(); if (me && me.member) { await wallOfClub(); await pickUp(); } else $('club').hidden = true;
 }
 
@@ -397,7 +444,32 @@ async function wallOfClub() {
 const soon = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting && e.target.bring) { soon.unobserve(e.target); e.target.bring().catch(() => {}); } }, { rootMargin: '300px' });
 function lazily(el, fn) { el.bring = fn; soon.observe(el); }
 
-if (inWindow) $('home').hidden = true;
+// ---- the whole studio ---------------------------------------------------------------------------------------------
+
+const KNOWS = 'spades.movies.welcomed'; let today = null, went = false;   // went: whether it has been opened by itself once in this visit
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+/** What today still has, as the studio last said. */
+const todayIs = (l) => { const got = [l.film ? count(l.film, 'second of film', 'seconds of film') : '', l.picture ? count(l.picture, 'picture', 'pictures') : ''].filter(Boolean); return got.length ? got.join(' and ') : ''; };
+function tellStudio() {
+  $('enter').hidden = !(me && me.member && Studio.here); const w = $('who2'); w.innerHTML = ''; if (me && me.avatar) { const i = document.createElement('img'); i.src = me.avatar; i.alt = ''; w.append(i); } w.append('Sign out'); w.title = me ? `Signed in as ${me.name}` : '';
+  const l = today && today.left; $('today').textContent = !l ? '' : todayIs(l) ? `${todayIs(l)} left today` : 'Today’s films and pictures are used up. More at midnight, Eastern time'; $('today').title = (today && today.says) || '';
+}
+function cover(on) {
+  if (covered === on) return; covered = on; $('studio').hidden = !on; for (const el of document.querySelectorAll('body>header,main,footer')) el.inert = on; document.documentElement.style.overflow = on ? 'hidden' : '';
+  if (on) { frames[front].video.pause(); for (const c of cards) { const v = c.querySelector('video'); if (v.src) v.pause(); } Studio.show($('app')); $('app').focus({ preventScroll: true }); } else { if (playing && seen) start(frames[front].video); wallOfClub(); $('enter').focus({ preventScroll: true }); }
+}
+let knows = false; try { knows = localStorage.getItem(KNOWS) === '1'; } catch {}
+function enter() {
+  if (knows) { cover(true); return; } const e = today && today.left; $('welcomeDay').textContent = `${e && todayIs(e) ? `Today you have ${todayIs(e)} from Google` : 'Every day brings new seconds of film and new pictures from Google'}, for nothing. Cutting, titles, voices, music and effects have no count.`; if (!$('welcome').open) $('welcome').showModal();
+}
+$('enter').onclick = enter; $('welcomeGo').onclick = () => { knows = true; try { localStorage.setItem(KNOWS, '1'); } catch {} $('welcome').close(); cover(true); }; $('toWall').onclick = () => cover(false); $('who2').onclick = () => signOut();
+/** What the studio says: whether it is there, and what a day still has. */
+function heard(what, data) {
+  if (what === 'day') { today = data; tellStudio(); if (!went && Studio.here) { went = true; if (!job && !$('words').value.trim() && !$('large').open) enter(); } return; }
+  $('asleep').hidden = what === 'here'; if (what !== 'here') $('asleep').textContent = what === 'elsewhere' ? 'The studio is open in other windows of yours. Close one, then reload this page.' : 'The studio is asleep just now. What you made is safe, and it wakes by itself.'; tellStudio();
+}
+
+if (inWindow) { $('home').hidden = true; $('home2').hidden = true; }
 pickKind('film');
 (function carryOn() { try { const k = JSON.parse(localStorage.getItem(KEPT) || 'null'); if (k && session()) { localStorage.removeItem(KEPT); if (k.kind) pickKind(k.kind); if (k.shape) pickShape(k.shape); $('words').value = k.words || ''; grow(); } } catch {} })();
 hello(); setInterval(() => { if (!document.hidden && !job) hello(); }, 120000);
