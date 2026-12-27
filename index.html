@@ -167,6 +167,10 @@
         .sbs-landing-option i { font-size: 2rem; color: var(--sbs-pink); }
         .sbs-landing-option:hover, .sbs-landing-option:focus-visible { transform: translateY(-3px); background: rgba(230, 181, 58, 0.25); color: #fff; }
         @media (max-width: 640px) { .sbs-landing-options { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; } }
+        .sbs-landing-option.door-movies { grid-column: 1 / -1; min-height: 112px; align-items: flex-start; justify-content: flex-end; text-align: left; padding: 14px 20px; background: linear-gradient(90deg, rgba(5,4,7,0.92) 0%, rgba(5,4,7,0.55) 46%, rgba(5,4,7,0) 78%), url("moving-pictures/films/emberfox.jpg") 50% 52% / cover; }
+        .sbs-landing-option.door-movies:hover, .sbs-landing-option.door-movies:focus-visible { background: linear-gradient(90deg, rgba(5,4,7,0.85) 0%, rgba(5,4,7,0.4) 46%, rgba(5,4,7,0) 78%), url("moving-pictures/films/emberfox.jpg") 50% 52% / cover; }
+        .door-movies b { display: block; font-size: 1.2rem; color: #fff; }
+        .door-movies span { font-weight: 400; font-size: 0.9rem; max-width: 24em; text-shadow: 0 1px 8px #000; }
         .os-lock-hint {
             position: absolute; bottom: 8%; font-size: 0.9rem; color: #ffd6ec;
             display: flex; align-items: center; gap: 0.5rem;
@@ -588,7 +592,7 @@
         .mk-window { width: min(560px, 94vw); }
         #win-modkit { width: min(680px, 95vw); }
         #win-mk_profile { width: min(980px, 96vw); height: min(680px, 82vh); }
-        #win-mk_world, #win-forge, #win-avatar, #win-kinklist, #win-enhancer, #win-velvet { width: min(1280px, 97vw); height: min(820px, 88vh); }
+        #win-mk_world, #win-forge, #win-avatar, #win-kinklist, #win-enhancer, #win-velvet, #win-movies { width: min(1280px, 97vw); height: min(820px, 88vh); }
         #win-dream { width: min(980px, 96vw); height: min(680px, 82vh); }
         .mk-glyph { overflow: hidden; }
         .mk-glyph img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -1100,6 +1104,7 @@
             <a class="sbs-landing-option" href="https://sbsbot.my.pebble.host/roster"><i class="fas fa-users"></i><span>Roster</span></a>
             <a class="sbs-landing-option" href="https://sbsbot.my.pebble.host/dashboard"><i class="fas fa-gauge-high"></i><span>Dashboard</span></a>
             <button type="button" class="sbs-landing-option" data-landing="desktop"><i class="fas fa-desktop"></i><span>Desktop</span></button>
+            <a class="sbs-landing-option door-movies" href="moving-pictures/"><span><b>Moving Pictures</b>Say what you want to see and get a film. Free for the club.</span></a>
         </div>
     </div>
 
@@ -2029,6 +2034,24 @@
             <iframe data-src="velvet/?theme=dark" src="about:blank" title="Velvet" allow="autoplay; clipboard-read; clipboard-write; fullscreen"></iframe>
         </div>
     </div>
+    <div class="os-window mk-window" id="win-movies" data-title="Moving Pictures" data-icon="fa-clapperboard">
+        <div class="os-window-titlebar">
+            <i class="fas fa-clapperboard title-icon"></i><span class="title-text">Moving Pictures</span>
+            <div class="os-window-controls">
+                <button class="os-win-btn os-win-min"><i class="fas fa-window-minimize"></i></button>
+                <button class="os-win-btn os-win-max"><i class="fas fa-expand"></i></button>
+                <button class="os-win-btn os-win-close"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+        <div class="mk-iframe-bar">
+            <i class="fas fa-clapperboard" style="color: #ffd166"></i>
+            <span>Say what you want to see and get a film, sound and all · Free for the club</span>
+            <a class="btn btn-ghost btn-sm py-0" href="moving-pictures/" target="_blank" rel="noopener" title="Open in a new tab"><i class="fas fa-up-right-from-square"></i></a>
+        </div>
+        <div class="os-window-body os-browser-body">
+            <iframe data-src="moving-pictures/" src="about:blank" title="Moving Pictures" allow="autoplay; clipboard-write; fullscreen"></iframe>
+        </div>
+    </div>
     
 
     <div class="os-window" id="win-settings" data-title="Settings" data-icon="fa-cog">
@@ -2111,6 +2134,7 @@
         (function () {
             const APPS = [
                 { id: 'about', icon: 'fa-graduation-cap', label: 'About us', desc: 'Who we are, plus the group photo.', bg: 'linear-gradient(135deg,#fbbf24,#d97706)', featured: true },
+                { id: 'movies', icon: 'fa-clapperboard', img: 'moving-pictures/icon.png', imgBare: true, label: 'Moving Pictures', desc: 'Say what you want to see and get a film. Free for the club.', bg: '#0a070e', featured: true },
                 { id: 'apply', icon: 'fa-clipboard-list', label: 'How to join', desc: 'Three steps to get in.', bg: 'linear-gradient(135deg,#60a5fa,#2563eb)' },
                 { id: 'card', icon: 'fa-id-card', label: 'Member card', desc: 'Make your own Blacked Covenant member card.', bg: 'linear-gradient(135deg,#f1c40f,#7c3aed)', featured: true },
                 { id: 'lab', icon: 'fa-flask', label: "Rick's Lab", desc: 'Talk to Rick. Do not press the button.', bg: 'linear-gradient(135deg,#5dffa0,#0f766e)' },
