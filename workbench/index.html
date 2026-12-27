@@ -98,6 +98,7 @@ dialog::backdrop{background:#000c}
   <p>Profile cards and art for the club, made in the lab: Krea 2, anime, realistic and more, with Tyrone's own models on the way.</p>
   <p>Sign in with Discord to use it. Everything made here is for adults, and nobody who could be under 18 is ever drawn.</p>
   <p><button class="go" id="signIn" type="button">Sign in with Discord</button></p>
+  <p id="refused" role="alert" hidden></p>
   <p><small>Signing in only tells the workbench your Discord name and picture. Pictures are kept for two weeks, then deleted.</small></p>
 </div>
 
@@ -191,10 +192,13 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 const money = (v) => '$' + (Math.round((v || 0) * 100) / 100).toFixed(2);
 const ago = (t) => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : new Date(t).toLocaleDateString(); };
 
-// The session comes back from Discord in the address (#session=...): keep it, and take it out of the address bar.
+// The session comes back from Discord in the address (#session=...): keep it, and take it out of the address bar. When it did not work, why comes back instead (#signin_error=...).
+function refused(why) { $('refused').textContent = why || ''; $('refused').hidden = !why; }
 (function takeSession() {
-  const m = location.hash.match(/session=(sess_[A-Za-z0-9_-]+)/);
-  if (m) { localStorage.setItem(KEY, m[1]); history.replaceState(null, '', location.pathname + location.search); }
+  const m = location.hash.match(/session=(sess_[A-Za-z0-9_-]+)/), no = location.hash.match(/signin_error=([^&]*)/);
+  if (m) localStorage.setItem(KEY, m[1]);
+  else if (no) { let why = ''; try { why = decodeURIComponent(no[1]); } catch {} refused(why || 'Discord did not let you in. Try again.'); }
+  if (m || no) history.replaceState(null, '', location.pathname + location.search);
 })();
 const session = () => localStorage.getItem(KEY) || '';
 
@@ -234,8 +238,8 @@ function showWho() {
 async function loadMe() {
   try { me = await api('/me'); }
   catch (e) {
-    if (e.status === 401) { localStorage.removeItem(KEY); me = null; $('out').hidden = false; $('app').hidden = true; $('noSeat').hidden = true; showWho(); }
-    else $('labPill').querySelector('span').textContent = 'The workbench is out of reach just now';
+    if (e.status === 401) { localStorage.removeItem(KEY); me = null; $('out').hidden = false; $('app').hidden = true; $('noSeat').hidden = true; refused('Your sign-in has run out. Sign in again.'); showWho(); }
+    else $('labPill').querySelector('span').textContent = me ? 'The workbench is out of reach just now' : 'Discord let you in, but the workbench cannot check who you are just now. It keeps trying.';
     return false;
   }
   showLab(me.lab); showWho();
@@ -498,6 +502,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKe
 (async () => {
   if (!session()) { $('out').hidden = false; showLab({ online: false }); fetch(API + '/health').then((r) => r.json()).then((h) => showLab({ online: h.lab })).catch(() => {}); return; }
   if (await loadMe()) loadJobs();
+  else for (let i = 1; !me && session() && i < 60; i += 1) { await new Promise((ok) => setTimeout(ok, Math.min(30000, 3000 * i))); if (!me && session() && !document.hidden && await loadMe()) loadJobs(); }
   setInterval(() => { if (session() && !document.hidden) loadMe(); }, 30000);
 })();
 </script>

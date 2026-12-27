@@ -311,45 +311,54 @@ function say(text, kind) { $('say').textContent = text || ''; $('say').className
 
 // ---- who you are, and the lab -------------------------------------------------------------------------------------
 
-(function takeSession() { const m = location.hash.match(/session=(sess_[A-Za-z0-9_-]+)/); if (m) { localStorage.setItem(KEY, m[1]); history.replaceState(null, '', location.pathname + location.search); } })();
-const session = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
+let held = '', came = false, refused = '';   // the sign-in where this browser keeps nothing; whether you came back from Discord just now; what it said when it did not work
+(function takeSession() {
+  const m = location.hash.match(/session=(sess_[A-Za-z0-9_-]+)/), no = location.hash.match(/signin_error=([^&]*)/); if (!m && !no) return;
+  if (m) { held = m[1]; came = true; try { localStorage.setItem(KEY, m[1]); } catch {} } else try { refused = decodeURIComponent(no[1]) || 'Discord did not let you in. Try again.'; } catch { refused = 'Discord did not let you in. Try again.'; }
+  history.replaceState(null, '', location.pathname + location.search);
+})();
+const session = () => { try { return localStorage.getItem(KEY) || held; } catch { return held; } };
+const forget = () => { held = ''; try { localStorage.removeItem(KEY); } catch {} };
 async function api(route, opts = {}) {
   const headers = {}; if (session()) headers['x-session'] = session(); if (opts.body !== undefined) headers['content-type'] = 'application/json'; let r;
   try { r = await fetch(API + route, { method: opts.method || 'GET', headers, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined }); } catch { throw new Error('The lab is out of reach just now. Try again in a minute.'); }
   const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch {}
   if (!r.ok) throw Object.assign(new Error((j && j.error) || `The lab said ${r.status}`), { status: r.status }); return j;
 }
-let me = null, door = 'on', limits = null, job = null;
+let me = null, door = 'on', limits = null, job = null, unsure = 0, again = 0;   // unsure: how often in a row the lab could not say who you are
 function signIn() {
   try { localStorage.setItem(KEPT, JSON.stringify({ words: $('words').value, kind: KIND, shape: SHAPE })); } catch {}
   const to = `${RELAY}/auth/discord?return_to=${encodeURIComponent(location.origin + location.pathname)}`;
   if (inWindow) { window.open(to, '_blank', 'noopener'); say('Sign in on the page that just opened, then come back here.'); } else location.href = to;
 }
-async function signOut() { try { await fetch(`${RELAY}/auth/logout`, { method: 'POST', headers: { 'x-api-key': session() } }); } catch {} localStorage.removeItem(KEY); location.reload(); }
+async function signOut() { try { await fetch(`${RELAY}/auth/logout`, { method: 'POST', headers: { 'x-api-key': session() } }); } catch {} forget(); location.reload(); }
 window.addEventListener('storage', (e) => { if (e.key === KEY) hello(); });
 const left = (kind) => { if (!me || !me.movies) return null; const p = me.movies.presets.find((x) => x.id === `movies:${kind}`), t = me.movies.today[kind] || { mine: 0, all: 0 }; return p ? { mine: Math.max(0, p.each - t.mine), all: Math.max(0, p.all - t.all), each: p.each } : null; };
 function tellLimits() {
   const w = $('who'); w.hidden = false; w.innerHTML = '';
-  if (me && me.avatar) { const i = document.createElement('img'); i.src = me.avatar; i.alt = ''; w.append(i); } const said = document.createElement('span'); said.textContent = me ? 'Sign out' : 'Sign in'; if (!me) { const long = document.createElement('span'); long.className = 'wide-only'; long.textContent = ' with Discord'; said.append(long); } w.append(said); w.title = me ? `Signed in as ${me.name}` : ''; w.onclick = me ? signOut : signIn;
+  if (me && me.avatar) { const i = document.createElement('img'); i.src = me.avatar; i.alt = ''; w.append(i); } const said = document.createElement('span'); said.textContent = me ? 'Sign out' : unsure ? 'Signing you in' : 'Sign in'; if (!me && !unsure) { const long = document.createElement('span'); long.className = 'wide-only'; long.textContent = ' with Discord'; said.append(long); } w.append(said); w.title = me ? `Signed in as ${me.name}` : ''; w.onclick = me ? signOut : unsure ? hello : signIn;
   if (job) return; const l = left(KIND);
   $('make').disabled = door === 'off' || Boolean(me && !me.member) || Boolean(l && !me.admin && !Math.min(l.mine, l.all));
+  if (!me && refused) return say(refused, 'bad');
+  if (!me && unsure) return say('Discord let you in, but the lab cannot check who you are just now. It keeps trying: no need to sign in again.', 'bad');
   if (door === 'off') return say('The film machine opens soon. Until then, enjoy the show.');
   if (me && !me.member) return say('Moving Pictures is for members of The Blacked Covenant.');
-  if (l && !me.admin) return say(!l.mine ? `That’s your ${l.each} ${KIND}s for today. More at midnight UTC.` : !l.all ? `The club has had all its ${KIND}s for today. More at midnight UTC.` : `${Math.min(l.mine, l.all)} ${KIND}${Math.min(l.mine, l.all) === 1 ? '' : 's'} left for you today.${door === 'away' ? ' The lab is asleep just now: yours is made as soon as it wakes.' : KIND === 'film' ? ' One takes a minute or two.' : ''}`);
+  if (l && !me.admin) return say(!l.mine ? `That’s your ${l.each} ${KIND}s for today. More at midnight UTC.` : !l.all ? `The club has had all its ${KIND}s for today. More at midnight UTC.` : `${came ? `Hello ${me.name}. ` : ''}${Math.min(l.mine, l.all)} ${KIND}${Math.min(l.mine, l.all) === 1 ? '' : 's'} left for you today.${door === 'away' ? ' The lab is asleep just now: yours is made as soon as it wakes.' : KIND === 'film' ? ' One takes a minute or two.' : ''}`);
   say(me ? '' : `Free for the club. ${KIND === 'film' ? 'Five seconds, sound and all, in a minute or two.' : 'A picture takes under a minute.'}`);
 }
 async function hello() {
   try { door = (await api('/health')).movies || 'off'; } catch { door = 'away'; }
-  if (session()) { try { me = await api('/me'); } catch (e) { if (e.status === 401) { localStorage.removeItem(KEY); me = null; } } } else me = null;
+  clearTimeout(again);
+  if (session()) { try { me = await api('/me'); unsure = 0; refused = ''; } catch (e) { if (e.status === 401) { forget(); me = null; unsure = 0; refused = came ? 'That sign-in did not hold. Try once more.' : 'Your sign-in has run out. Sign in again.'; came = false; } else { unsure += 1; again = setTimeout(hello, Math.min(30000, 3000 * unsure)); } } } else { me = null; unsure = 0; }
   tellLimits(); if (me && me.member) { await wallOfClub(); await pickUp(); } else $('club').hidden = true;
 }
 
 // ---- making one ---------------------------------------------------------------------------------------------------
 
 $('ask').onsubmit = async (e) => {
-  e.preventDefault(); const words = $('words').value.trim(); if (!words) { say('Write what you want to see first.', 'bad'); $('words').focus(); return; } if (!me) return signIn(); if (job || $('make').disabled) return; $('make').disabled = true;
+  e.preventDefault(); const words = $('words').value.trim(); if (!words) { say('Write what you want to see first.', 'bad'); $('words').focus(); return; } if (!me && session()) await hello(); if (!me) return unsure ? undefined : signIn(); if (job || $('make').disabled) return; $('make').disabled = true;
   try { const q = await api('/jobs', { method: 'POST', body: { preset: `movies:${KIND}`, prompt: words, shape: SHAPE } }); follow({ id: q.id, words, kind: KIND, ahead: q.ahead, on: q.labOnline, since: Date.now() }); }
-  catch (x) { $('make').disabled = false; say(x.message, 'bad'); if (x.status === 401) { localStorage.removeItem(KEY); me = null; } }
+  catch (x) { $('make').disabled = false; say(x.message, 'bad'); if (x.status === 401) { forget(); me = null; } }
 };
 const clockOf = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 async function follow(j) {
