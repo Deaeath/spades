@@ -12,9 +12,72 @@
   const ON_DASHBOARD = { browser: '/dashboard' };
   const openHere = window.openWindow;
   window.openWindow = function (id) {
-    if (ON_DASHBOARD[id]) { window.open(DASH + ON_DASHBOARD[id], '_blank', 'noopener'); return; }
+    if (ON_DASHBOARD[id]) { if (away) toast(AWAY); else window.open(DASH + ON_DASHBOARD[id], '_blank', 'noopener'); return; }
+    const w = $('win-' + id);
+    if (away && w && id !== 'account' && w.querySelector(`[src^="${DASH}"],[href^="${DASH}"]`)) toast(AWAY);
     return openHere.apply(this, arguments);
   };
+
+  // Is the dashboard there at all? Asked quietly once the page is up. While it is away the page says so, instead of
+  // sending anybody to a page that never opens.
+  const AWAY = 'The dashboard is away just now. Moving Pictures still works.';
+  let away = false;
+  const atDoor = document.createElement('div'); atDoor.id = 'cov-toasts'; atDoor.className = 'os-toast-stack'; document.body.append(atDoor);   // in front of the front door, which covers the desktop's own notes
+  function toast(text) { const t = document.createElement('div'); t.className = 'os-toast'; t.setAttribute('role', 'status'); t.textContent = text; ($('lockScreen').classList.contains('unlocked') ? $('toastStack') : atDoor).append(t); requestAnimationFrame(() => t.classList.add('show')); setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 250); }, 5000); }
+  async function lookAtDashboard() {
+    const was = away; try { away = (await (await fetch(LAB + '/health?dashboard=1')).json()).dashboard === false; } catch { away = false; }   // the lab looks: a browser does not tell a page whether another site answered
+    if (away !== was) drawAccount(); if (away) setTimeout(lookAtDashboard, 120000);
+  }
+  document.addEventListener('click', (e) => { if (away && e.target.closest && e.target.closest(`a[href^="${DASH}"]`)) { e.preventDefault(); e.stopPropagation(); toast(AWAY); } }, true);
+
+  // The club's own sign-in, by Discord, through the same door as Moving Pictures and the Workbench: signing in at one
+  // of them signs you in at all. The dashboard has a sign-in of its own, for what only it keeps.
+  const DOOR = 'https://3dx-ai-relay.pathmoor.workers.dev', LAB = 'https://spades-workbench.pathmoor.workers.dev', KEY = 'spades.workbench.session';
+  let who = null, note = '', unsure = 0, again = 0, held = '';
+  const session = () => { try { return localStorage.getItem(KEY) || held; } catch { return held; } };
+  const forget = () => { held = ''; try { localStorage.removeItem(KEY); } catch {} };
+  const signIn = () => { location.href = DOOR + '/auth/discord?return_to=' + encodeURIComponent(location.origin + location.pathname); };
+  async function signOut() { const s = session(); forget(); who = null; note = ''; drawAccount(); try { await fetch(DOOR + '/auth/logout', { method: 'POST', headers: { 'x-api-key': s } }); } catch {} }
+  const make = (tag, set, ...inside) => { const n = Object.assign(document.createElement(tag), set || {}); n.append(...inside); return n; };
+  const sign = (kind, cls) => make('i', { className: `${cls || 'fas'} ${kind}`, ariaHidden: 'true' });
+  function drawAccount() {
+    const box = document.querySelector('#win-account .os-window-body'); if (!box) return;
+    const parts = [];
+    if (who) {
+      const left = (kind) => { const m = who.movies; if (!m) return 0; const p = m.presets.find((x) => x.id === 'movies:' + kind), t = m.today[kind] || { mine: 0, all: 0 }; return p ? Math.max(0, Math.min(p.each - t.mine, p.all - t.all)) : 0; };
+      const count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+      const me = make('div', { className: 'cov-me' }); if (who.avatar) me.append(make('img', { src: who.avatar, alt: '' })); me.append(make('div', null, make('b', { textContent: who.name }), make('span', { textContent: 'Signed in with Discord' }))); parts.push(me);
+      parts.push(make('p', { className: 'text-white-50', textContent: !who.member ? 'Making films and pictures is for members of The Blacked Covenant.' : who.admin || !who.movies ? 'Make a film or a picture for the club.' : `${count(left('film'), 'film')} and ${count(left('picture'), 'picture')} left for you today.` }));
+      const doors = make('div', { className: 'cov-doors' }); if (who.member) { const b = make('button', { type: 'button', className: 'btn btn-pink' }, sign('fa-clapperboard'), ' Moving Pictures'); b.onclick = () => window.openWindow('movies'); doors.append(b); } if (who.seat) doors.append(make('a', { className: 'btn btn-ghost', href: 'workbench/' }, sign('fa-palette'), ' Workbench'));
+      const out = make('button', { type: 'button', className: 'btn btn-ghost' }, 'Sign out'); out.onclick = signOut; doors.append(out); parts.push(doors);
+    } else {
+      parts.push(make('p', { className: 'text-white-50', textContent: 'Sign in with Discord to make films and pictures with the club. It only tells us your Discord name and picture.' }));
+      const b = make('button', { type: 'button', className: 'btn btn-pink', disabled: Boolean(unsure) }, sign('fa-discord', 'fab'), unsure ? ' Signing you in' : ' Log in with Discord'); b.onclick = signIn; parts.push(b);
+    }
+    const said = unsure ? 'Discord let you in, but the lab cannot check who you are just now. It keeps trying: no need to sign in again.' : note; if (said) parts.push(make('p', { className: 'cov-note', role: 'status', textContent: said }));
+    parts.push(make('p', { className: 'cov-dash' }, ...(away ? ['The dashboard, with your tasks, your progress and your creator page, is away just now.'] : ['Your tasks, your progress and your creator page are on ', make('a', { href: DASH + '/login', textContent: 'the dashboard' }), ', which has a sign-in of its own.'])));
+    box.replaceChildren(...parts);
+    window.SBS_LOGGED_IN = Boolean(who); const door = document.querySelector('#startAccountBtn span'); if (door) door.textContent = who ? who.name : 'Log in';
+    if (who) for (const b of document.querySelectorAll('.os-task-btn.needs-login[title="Account"]')) b.classList.remove('needs-login');
+  }
+  async function hello() {
+    clearTimeout(again); if (!session()) { who = null; unsure = 0; return drawAccount(); }
+    let r = null; try { r = await fetch(LAB + '/me', { headers: { 'x-session': session() } }); } catch {}
+    if (r && r.ok) { who = await r.json().catch(() => null); unsure = 0; note = ''; }
+    else if (r && r.status === 401) { forget(); who = null; unsure = 0; note = 'Your sign-in has run out. Log in again.'; }
+    else if (!who) { unsure += 1; again = setTimeout(hello, Math.min(30000, 3000 * unsure)); }
+    drawAccount(); return who;
+  }
+  document.head.append(make('style', { textContent: '#cov-toasts{z-index:3100}.cov-me{display:flex;align-items:center;gap:12px;margin-bottom:.8rem}.cov-me img{width:52px;height:52px;border-radius:50%;border:2px solid var(--sbs-pink)}.cov-me b{display:block;font-size:1.15rem}.cov-me span{color:rgba(255,255,255,.6);font-size:.85rem}.cov-doors{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1rem}.cov-note{margin:.8rem 0 0;color:#ffd98a}.cov-dash{margin:1rem 0 0;font-size:.85rem;color:rgba(255,255,255,.6)}.cov-dash a{color:var(--sbs-pink)}' }));
+  $('startAccountBtn').parentNode.addEventListener('click', (e) => { if (!who && e.target.closest('#startAccountBtn')) { e.preventDefault(); e.stopPropagation(); if (!unsure) signIn(); } }, true);
+  { const on = $('events-body'); if (on) new MutationObserver(() => { const a = on.querySelector(`a[href="${DASH}/login"]`), p = on.querySelector('p'); if (a && p) { p.textContent = 'What is on is kept on the dashboard.'; a.textContent = 'Open the dashboard'; } }).observe(on, { childList: true }); }
+  const back = location.hash.match(/session=(sess_[A-Za-z0-9_-]+)/), no = location.hash.match(/signin_error=([^&]*)/);
+  if (back) { held = back[1]; try { localStorage.setItem(KEY, held); } catch {} }
+  if (no) { try { note = decodeURIComponent(no[1]); } catch {} note = note || 'Discord did not let you in. Try again.'; }
+  drawAccount();
+  if (back || no) { history.replaceState(null, '', location.pathname + location.search); const inside = document.querySelector('[data-landing="desktop"]'); if (inside) inside.click(); window.openWindow('account'); }   // back where they pressed it
+  hello(); window.addEventListener('storage', (e) => { if (e.key === KEY) hello(); });
+  setTimeout(lookAtDashboard, 1500);
 
   // Rick's Lab
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
