@@ -217,7 +217,7 @@ dialog video,dialog img.whole{display:block;width:100%;max-height:72vh;object-fi
 </main>
 
 <footer>
-  <p><b>The studio</b> is free for everyone in The Blacked Covenant: 10 seconds of film and 20 pictures a day each. Cutting, titles, voices, music and effects have no count.</p>
+  <p><b>The studio</b> is free for everyone in The Blacked Covenant, and nothing is counted: films, pictures, stories, comics and songs, with everything to cut, title, voice and score them.</p>
   <p><b>In Discord,</b> just ask Rick: “Rick, make a film of a dragon asleep on a taxi rank.” It comes back in the same room.</p>
   <p id="rules">Grown-ups only and nothing explicit here, no children, and no real people.</p>
 </footer>
@@ -378,17 +378,21 @@ function signIn() {
 }
 async function signOut() { try { await fetch(`${RELAY}/auth/logout`, { method: 'POST', headers: { 'x-api-key': session() } }); } catch {} forget(); location.reload(); }
 window.addEventListener('storage', (e) => { if (e.key === KEY) hello(); });
-const left = (kind) => { if (!me || !me.movies) return null; const p = me.movies.presets.find((x) => x.id === `movies:${kind}`), t = me.movies.today[kind] || { mine: 0, all: 0 }; return p ? { mine: Math.max(0, p.each - t.mine), all: Math.max(0, p.all - t.all), each: p.each } : null; };
+const left = (kind) => { if (!me || !me.movies) return null; const p = me.movies.presets.find((x) => x.id === `movies:${kind}`), t = me.movies.today[kind] || { mine: 0, all: 0 }; return p && p.each && p.all ? { mine: Math.max(0, p.each - t.mine), all: Math.max(0, p.all - t.all), each: p.each } : null; };
+/** Why none of this kind can be made just now, in the lab's own words; '' when it can. */
+const shutFor = (kind) => { const p = me && me.movies && me.movies.presets.find((x) => x.id === `movies:${kind}`); return (p && p.off) || ''; };
 function tellLimits() {
   tellStudio();
   const w = $('who'); w.hidden = false; w.innerHTML = '';
   if (me && me.avatar) { const i = document.createElement('img'); i.src = me.avatar; i.alt = ''; w.append(i); } const said = document.createElement('span'); said.textContent = me ? 'Sign out' : unsure ? 'Signing you in' : 'Sign in'; if (!me && !unsure) { const long = document.createElement('span'); long.className = 'wide-only'; long.textContent = ' with Discord'; said.append(long); } w.append(said); w.className = me || unsure ? 'quiet' : 'go'; w.title = me ? `Signed in as ${me.name}` : ''; w.onclick = me ? signOut : unsure ? hello : signIn;
   if (job) return; const l = left(KIND);
-  $('make').disabled = door === 'off' || Boolean(me && !me.member) || Boolean(l && !me.admin && !Math.min(l.mine, l.all));
+  $('make').disabled = door === 'off' || Boolean(me && !me.member) || Boolean(shutFor(KIND)) || Boolean(l && !me.admin && !Math.min(l.mine, l.all));
   if (!me && refused) return say(refused, 'bad');
   if (!me && unsure) return say('Discord let you in, but the lab cannot check who you are just now. It keeps trying: no need to sign in again.', 'bad');
   if (door === 'off') return say('The film machine opens soon. Until then, enjoy the show.');
   if (me && !me.member) return say('Moving Pictures is for members of The Blacked Covenant.');
+  if (shutFor(KIND)) return say(KIND === 'film' ? `A real film can’t be made just now: ${shutFor('film')}.${shutFor('picture') ? '' : ' Pictures still work.'}` : `Pictures can’t be made just now: ${shutFor('picture')}.`);
+  if (me && !l) return say(`${came ? `Hello ${me.name}. ` : ''}Make as many as you like.${door === 'away' ? ' The lab is asleep just now: yours is made as soon as it wakes.' : KIND === 'film' ? ' One takes a few minutes.' : ''}`);
   if (l && !me.admin) return say(!l.mine ? `That’s your ${l.each} ${KIND}s for today. More at midnight UTC.` : !l.all ? `The club has had all its ${KIND}s for today. More at midnight UTC.` : `${came ? `Hello ${me.name}. ` : ''}${Math.min(l.mine, l.all)} ${KIND}${Math.min(l.mine, l.all) === 1 ? '' : 's'} left for you today.${door === 'away' ? ' The lab is asleep just now: yours is made as soon as it wakes.' : KIND === 'film' ? ' One takes a minute or two.' : ''}`);
   say(me ? '' : 'Free for the club. Sign in with Discord and the whole studio opens: pictures, films, stories, comics and songs, with everything to cut and dress them.');
 }
@@ -447,14 +451,11 @@ function lazily(el, fn) { el.bring = fn; soon.observe(el); }
 // ---- the whole studio ---------------------------------------------------------------------------------------------
 
 const KNOWS = 'spades.movies.welcomed'; let today = null, went = false;   // went: whether it has been opened by itself once in this visit
-const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-/** What today still has, as the studio last said. */
-const todayIs = (l) => { const got = [l.film ? count(l.film, 'second of film', 'seconds of film') : '', l.picture ? count(l.picture, 'picture', 'pictures') : ''].filter(Boolean); return got.length ? got.join(' and ') : ''; };
 /** The bar's words, long for a wide screen and short for a phone, where the long ones were cut off. */
 const barSays = (long, short) => { const at = $('today'); const said = `${long}|${short}`; if (at.dataset.said === said) return; at.dataset.said = said; at.replaceChildren(...(long ? [['wide-only', long], ['phone-only', short]] : []).map(([c, t]) => { const s = document.createElement('span'); s.className = c; s.textContent = t; return s; })); };
 function tellStudio() {
   $('enter').hidden = !(me && me.member && Studio.here); const w = $('who2'); w.innerHTML = ''; if (me && me.avatar) { const i = document.createElement('img'); i.src = me.avatar; i.alt = ''; w.append(i); } w.append('Sign out'); w.title = me ? `Signed in as ${me.name}` : '';
-  const l = today && today.left; if (!l) barSays('', ''); else if (todayIs(l)) barSays(`${todayIs(l)} left today`, [l.film ? `${l.film} s of film` : '', l.picture ? count(l.picture, 'picture', 'pictures') : ''].filter(Boolean).join(', ')); else barSays('Today’s films and pictures are used up. More at midnight, Eastern time', 'More at midnight'); $('today').title = (today && today.says) || '';
+  const l = today && today.open; if (!l || (l.film && l.picture)) barSays('', ''); else barSays(today.why || '', l.film ? 'No pictures just now' : l.picture ? 'No films just now' : 'Nothing new just now'); $('today').title = (today && today.says) || '';
 }
 function cover(on) {
   if (covered === on) return; covered = on; $('studio').hidden = !on; for (const el of document.querySelectorAll('body>header,main,footer')) el.inert = on; document.documentElement.style.overflow = on ? 'hidden' : '';
@@ -462,10 +463,10 @@ function cover(on) {
 }
 let knows = false; try { knows = localStorage.getItem(KNOWS) === '1'; } catch {}
 function enter() {
-  if (knows) { cover(true); return; } const e = today && today.left; $('welcomeDay').textContent = `${e && todayIs(e) ? `Today you have ${todayIs(e)} from Google` : 'Every day brings new seconds of film and new pictures from Google'}, for nothing. Cutting, titles, voices, music and effects have no count.`; if (!$('welcome').open) $('welcome').showModal();
+  if (knows) { cover(true); return; } $('welcomeDay').textContent = today && today.why ? today.says : 'Films and pictures are free here, as many as you like, with everything to cut, title, voice and score them.'; if (!$('welcome').open) $('welcome').showModal();
 }
 $('enter').onclick = enter; $('welcomeGo').onclick = () => { knows = true; try { localStorage.setItem(KNOWS, '1'); } catch {} $('welcome').close(); cover(true); }; $('toWall').onclick = () => cover(false); $('who2').onclick = () => signOut();
-/** What the studio says: whether it is there, and what a day still has. */
+/** What the studio says: whether it is there, and what can be made just now. */
 function heard(what, data) {
   if (what === 'day') { today = data; tellStudio(); if (!went && Studio.here) { went = true; if (!job && !$('words').value.trim() && !$('large').open) enter(); } return; }
   $('asleep').hidden = what === 'here'; if (what !== 'here') $('asleep').textContent = what === 'elsewhere' ? 'The studio is open in other windows of yours. Close one, then reload this page.' : 'The studio is asleep just now. What you made is safe, and it wakes by itself.'; tellStudio();
