@@ -10,7 +10,7 @@
 (function (win, doc) {
   const P = win.RunixPage; const { el, icon } = P; const MP = win.MP; const Pick = win.MPPick; const glyph = win.MPGlyph; const G = win.MPGallery = {};
   const SHOWS = [['', 'Everything'], ['film', 'Films'], ['picture', 'Pictures'], ['mine', 'Yours']]; const PAGE = 48;
-  let show = ''; let loud = false; let how = null; let linked = null; P.recall('gallery', (k) => { if (k && typeof k === 'object') how = k; });
+  let show = ''; let loud = true; let how = null; let linked = null; P.recall('gallery', (k) => { if (k && typeof k === 'object') how = k; });
 
   // ---- sharing ---------------------------------------------------------------------------------------------------------
   /** The name to show things under and whether their words go along: asked the first time, and changed in the Gallery. */
@@ -39,12 +39,14 @@
    * back to making one like it (the operator, 2026-12-28: "Can we get a gallery to see all of these? They look amazing.").
    */
   const OWN = ['reel', 'wall', 'happenings', 'formats', 'recipes', 'tools', 'looks', 'moves', 'library'];
-  function ours() {
+  function ours(full = {}) {
     const out = []; const seen = new Set();
     const put = (list, id, s, from, of) => {
       if (!s || !s.w || s.w < 400 || seen.has(s.file)) return; seen.add(s.file); const r = from === 'tools' ? MP.op(of) : MP.row(from, of); const film = Boolean(s.stillUrl);
       const name = (r && r.name) || s.name || String(of).replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
-      out.push({ id: `${list}-${id}`, own: true, kind: film ? 'film' : 'picture', name, shownAs: '', words: (s && s.words) || '', w: s.w, h: s.h, stillUrl: s.stillUrl || s.url, url: s.url, ...(film ? { loopUrl: s.url } : {}), at: 0, use: [from, of], ...(from === 'recipes' ? { recipe: of } : {}) });
+      const big = full[`${from}-${of}`]; const was = film ? 'film' : 'picture';
+      out.push({ id: `${list}-${id}`, own: true, kind: big ? big.kind : was, name, shownAs: '', words: (s && s.words) || '', w: s.w, h: s.h, stillUrl: s.stillUrl || s.url, url: s.url, ...(film ? { loopUrl: s.url } : {}), at: 0, use: [from, of], ...(from === 'recipes' ? { recipe: of } : {}),
+        ...(big ? { full: `club-gallery/own/${from}-${of}.${big.kind === 'film' ? 'webm' : 'webp'}`, fw: big.w, fh: big.h, ...(big.sound ? { sound: true } : {}) } : {}) });
     };
     for (const list of OWN) {
       if (list === 'wall') { for (const [from, of] of (MP.things && MP.things.wall) || []) put('wall', `${from}-${of}`, MP.sample('wall', `${from}-${of}`), from, of); continue; }
@@ -52,6 +54,9 @@
     }
     return out;
   }
+  /** Which of ours the club's studio has full size, with sound where its master had any: read once. Elsewhere there are none. */
+  let fullList = null;
+  const fulls = () => (fullList ||= MP.lent ? MP.url('club-gallery/own/own.json').then((u) => fetch(u)).then((r) => r.json()).catch(() => ({})) : Promise.resolve({}));
   /** A file of the club's own Gallery is fetched through the page like any of theirs; Runix's and ours are addresses already. */
   const clubPic = (x) => el('span', { class: 'face' }, MP.pic(x.stillUrl, { alt: '' }));
 
@@ -86,10 +91,12 @@
       const box = el('div', { class: 'gv', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'The Gallery, large', tabindex: '-1' }, screen, prev, next, shut, el('footer', { class: 'gv-f' }, el('div', { class: 'gv-t' }, name, by, words), acts)); let ahead = null; let x = null;
       const hear = () => { const v = screen.querySelector('video'); if (v) v.muted = !loud; sound.setAttribute('aria-pressed', String(loud)); sound.replaceChildren(glyph(loud ? 'loud' : 'hush')); sound.title = loud ? 'Sound on' : 'Sound off'; sound.setAttribute('aria-label', sound.title); };
       const drop = (v) => { if (v && v.pause) { v.pause(); v.removeAttribute('src'); v.load(); } };
-      const film = (y) => { const v = el('video', { ...(y.club ? {} : { src: y.url, poster: y.stillUrl }), loop: true, playsInline: true, preload: 'auto' }); v.muted = true; v.runixOf = y.id; if (y.club) { MP.url(y.stillUrl).then((u) => { v.poster = u; }, () => {}); MP.url(y.url).then((u) => { v.src = u; if (v.isConnected && !MP.calm()) v.play().catch(() => {}); }, () => {}); } return v; };
-      const still = (y) => { const im = el('img', { ...(y.club ? {} : { src: y.url, style: { backgroundImage: `url("${y.stillUrl}")` } }), alt: y.name }); if (y.club) MP.url(y.url).then((u) => { im.src = u; }, () => {}); return im; };
+      const film = (y) => { const first = y.club || (y.own && !y.loopUrl) ? '' : y.url; const v = el('video', { ...(first ? { src: first } : {}), ...(y.club ? {} : { poster: y.stillUrl }), loop: true, playsInline: true, preload: 'auto' }); v.muted = true; v.runixOf = y.id;
+        // The sample is small and silent: the full one, with its sound, takes its place as soon as it is here.
+        if (y.full) MP.url(y.full).then((u) => { v.src = u; v.muted = !loud; if (v.isConnected && !MP.calm()) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); }, () => {}); if (y.club) { MP.url(y.stillUrl).then((u) => { v.poster = u; }, () => {}); MP.url(y.url).then((u) => { v.src = u; if (v.isConnected && !MP.calm()) v.play().catch(() => {}); }, () => {}); } return v; };
+      const still = (y) => { const im = el('img', { ...(y.club ? {} : { src: y.url, style: { backgroundImage: `url("${y.stillUrl}")` } }), alt: y.name }); if (y.club) MP.url(y.url).then((u) => { im.src = u; }, () => {}); if (y.full) MP.url(y.full).then((u) => { im.src = u; }, () => {}); return im; };
       function draw1() {
-        x = all[i]; drop(screen.querySelector('video')); const shown = x.kind === 'film' ? (ahead && ahead.runixOf === x.id ? ahead : film(x)) : still(x); if (ahead && ahead !== shown) drop(ahead); ahead = null; screen.replaceChildren(shown); screen.style.setProperty('--r', String(x.w / x.h)); if (shown.play) { hear(); if (!MP.calm()) shown.play().catch(() => { shown.muted = true; shown.play().catch(() => {}); }); else shown.controls = true; shown.addEventListener('click', () => (shown.paused ? shown.play().catch(() => {}) : shown.pause())); }
+        x = all[i]; drop(screen.querySelector('video')); const shown = x.kind === 'film' ? (ahead && ahead.runixOf === x.id ? ahead : film(x)) : still(x); if (ahead && ahead !== shown) drop(ahead); ahead = null; screen.replaceChildren(shown); screen.style.setProperty('--r', String((x.fw || x.w) / (x.fh || x.h))); if (shown.play) { hear(); if (!MP.calm()) shown.play().catch(() => { shown.muted = true; shown.play().catch(() => {}); }); else shown.controls = true; shown.addEventListener('click', () => (shown.paused ? shown.play().catch(() => {}) : shown.pause())); }
         name.textContent = x.name; by.textContent = [x.shownAs, x.at ? MP.when(x.at) : ''].filter(Boolean).join(' · '); words.textContent = x.words || ''; words.hidden = !x.words; count.textContent = `${i + 1} of ${all.length}${more ? '+' : ''}`; prev.disabled = i === 0; next.disabled = i === all.length - 1 && !more;
         const like = el('button', { class: 'btn', type: 'button', text: 'Make one like it', on: { click: () => { const y = x; end(); likeIt(y); } } }); const del = el('button', { class: 'btn ghost', type: 'button', text: 'Take it down' }); del.addEventListener('click', MP.press(del, async () => { const y = x; await MP.act('takeDown', { id: y.id }); gone(y); P.toast('It is out of the Gallery. The one on your computer stays.', 'ok'); }));
         const bad = el('button', { class: 'btn ghost', type: 'button', text: 'Report' }); bad.addEventListener('click', MP.press(bad, async () => { const y = x; const v = await Pick.menu(bad, [{ id: 'It shows somebody who did not agree to it', name: 'It shows somebody who did not agree to it' }, { id: 'It is somebody else’s work', name: 'It is somebody else’s work' }, { id: 'It should not be seen by everybody', name: 'It should not be seen by everybody' }], { label: 'What is wrong with it?' }); if (!v) return; await MP.act('report', { id: y.id, why: v }); gone(y); P.toast('Thank you. You will not see it again, and it will be looked at.', 'ok'); }));
@@ -105,6 +112,6 @@
     }
     function likeIt(y) { if (y.use && y.use[0] === 'tools' && MP.op(y.use[1])) { win.MPDesk.open(y.use[1]); return; } if (y.use && !y.recipe && !['reel', 'library'].includes(y.use[0]) && MP.row(y.use[0], y.use[1])) { Pick.use(y.use[0], y.use[1]); return; } if (y.recipe && MP.row('recipes', y.recipe)) { win.MPDesk.open('ready', { recipe: y.recipe, params: { recipe: y.recipe, ...(y.words ? { words: y.words } : {}) } }); return; } const op = MP.op(y.op); if (op && !op.hidden && op.takes && op.takes.words) { win.MPDesk.open(op.id, { params: { words: y.words } }); return; } win.MPHome.kept.words = y.words; MP.go('make'); }
 
-    node.leave = () => { if (open) open.end(); turn += 1; }; node.runixRead = read; draw(); read().then(async () => { if (!first) return; if (!all.some((x) => x.id === first)) { P.toast('That one is not in the Gallery any more.', 'info'); return; } large(first); }); return node;
+    node.leave = () => { if (open) open.end(); turn += 1; }; node.runixRead = read; draw(); fulls().then((m) => { if (!Object.keys(m).length) return; mineOwn = ours(m); draw(); }); read().then(async () => { if (!first) return; if (!all.some((x) => x.id === first)) { P.toast('That one is not in the Gallery any more.', 'info'); return; } large(first); }); return node;
   };
 }(globalThis, document));
